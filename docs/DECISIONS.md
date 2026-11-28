@@ -119,6 +119,18 @@
 - **The light and haze stays on by default.** With its still layers copied, it now costs about 1.3-2 ms a frame without a graphics chip (it was 4-5 ms), so the slow-device switch-off should trip much less often.
 - **Memory is capped** at 16 pictures (a world needs up to 8) and about 80 MB, and only the part of each picture that's on screen is kept.
 
+## Chosen for the Boss Rush (28 Nov 2026; the owner said yes to it)
+
+- **Which bosses:** the ones beaten on this computer (their map is cleared), so it never spoils a boss you haven't met. The others show as "?" cards on the Boss Rush menu. It opens once Big Buck (the first map's boss) is beaten; before that, the title screen's BOSS RUSH line says how to open it.
+- **Order:** weakest to toughest (by the boss's health), so it builds up and the Croc Emperor is last. Ties go in map order.
+- **Arenas:** each boss fights at the end of its own map, as it looks there (scenery, platforms, water), with no gates, pests, crates or animals. The CPU champions fight beside you on Grin Isle, as in the adventure. No finish line: the next boss comes instead.
+- **Between bosses:** a short pause while the coins fly in (about 3 seconds) and a panel saying who's next. Health carries over with a top-up of 40% of the most you can have; a knocked-out partner comes back with half. Armour, grenades, the pouch, a borrowed weapon and the special meter carry over too. The joey's rescue works once per rush. One power-up stands in each arena.
+- **The start of each boss:** a banner (BOSS 2 OF 8, the boss's name) for 1.8 seconds while everyone stands ready (players, champions and the boss), then FIGHT!
+- **The clock** runs only while a boss is up (not during banners, pauses or the wait between bosses). The best time is saved for each number of bosses (a rush of 8 has its own best, and a new boss beaten makes a new, longer rush), plus the most bosses beaten in one go. Saved in this browser only.
+- **Same rules as the adventure otherwise:** shop gear counts, the Settings difficulty applies, 2 players make the bosses tougher (as on a map), coins go to your wallet. It doesn't count as clearing maps: no progress, joeys don't grow, and map stickers (like Not a Scratch) aren't earned. Stickers for things you do (combos, kicked grenades...) still are.
+- **Not on Wi-Fi** for now: friends' devices draw maps from the map list, and the arenas are built in code. 1 player or 2 on one keyboard.
+- **The title screen** has 9 lines now (8 on the web page), a little closer together, so they still fit above the copyright line.
+
 ## Open questions for the owner
 
 1. **Price:** free on GitHub for sure; an itch.io page (free or pay what you want) is optional. Needed before release.

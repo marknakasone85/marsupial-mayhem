@@ -17,7 +17,8 @@ It's Sloth Slap's formula, bigger and better: more characters with more distinct
 
 1. **Campaign** (1 player, 2 on one keyboard, or 2–4 on Wi-Fi co-op): levels played one after another across the **Marsupial World map**. 7 worlds of side-scrolling brawler maps, with bosses, checkpoints, the shop and the story.
 2. **Tournament Duel** (versus): the "fight for supremacy" mode. vs CPU at three difficulties, 2 players on one keyboard, or 2–4 player Wi-Fi free-for-all. Last one standing wins the round, first to 2 rounds. **Fair fights:** everyone starts equal, and weapons and armor come only from pickups on the stage.
-3. **Later, optional:** an endless survival mode (waves of invaders), as in Survive Bob.
+3. **Boss Rush** (added 28 Nov 2026, the owner's pick): every boss beaten in the adventure, back to back, weakest to toughest, each in its own arena, against the clock. 1 player or 2 on one keyboard. Details in `DECISIONS.md`.
+4. **Later, optional:** an endless survival mode (waves of invaders), as in Survive Bob.
 
 ## Story
 

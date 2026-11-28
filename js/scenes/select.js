@@ -1,5 +1,6 @@
 // Character select: 12 marsupials + 2 locked "?" tiles, stat bars, build, special, trait and a true fact.
-// Modes: 'campaign' (1 player), 'coop' (2 on one keyboard), 'duelCpu' (you vs the CPU), 'duel2' (2 players).
+// Modes: 'campaign' (1 player), 'coop' (2 on one keyboard), 'duelCpu' (you vs the CPU), 'duel2' (2 players),
+// 'rush' and 'rush2' (the Boss Rush, 1 or 2 players).
 // Then: the CPU's character and difficulty (duelCpu), and a stage (duels).
 (function () {
   const UI = MG.UI;
@@ -92,8 +93,9 @@
       this.hint = null;
     }
 
-    get twoPickers() { return this.mode === 'coop' || this.mode === 'duel2'; }
+    get twoPickers() { return this.mode === 'coop' || this.mode === 'duel2' || this.mode === 'rush2'; }
     get duel() { return this.mode === 'duelCpu' || this.mode === 'duel2'; }
+    get rush() { return this.mode === 'rush' || this.mode === 'rush2'; }
 
     enter() { MG.Audio.playMusic('title'); }
 
@@ -138,7 +140,7 @@
     }
 
     goBack() {
-      if (this.phase === 'char') { MG.Engine.setScene(this.duel ? new MG.DuelMenuScene() : new MG.MenuScene()); return; }
+      if (this.phase === 'char') { MG.Engine.setScene(this.duel ? new MG.DuelMenuScene() : this.rush ? new MG.BossRushMenuScene() : new MG.MenuScene()); return; }
       if (this.phase === 'cpuChar') { this.phase = 'char'; this.locked = [false, false]; return; }
       // from a menu: back to choosing characters
       this.menu = null;
@@ -199,6 +201,13 @@
           : [{ id: 0, cid: this.pickId(0), local: 'SOLO' }];
         // the champions set off on the Marsupial World map (story panels play there)
         MG.Engine.setScene(new MG.WorldMapScene({ players }));
+        return;
+      }
+      if (this.rush) {
+        const players = this.mode === 'rush2'
+          ? [{ id: 0, cid: this.pickId(0), local: 'P1' }, { id: 1, cid: this.pickId(1), local: 'P2' }]
+          : [{ id: 0, cid: this.pickId(0), local: 'SOLO' }];
+        if (!MG.BossRush.start(players)) MG.Engine.setScene(new MG.BossRushMenuScene());
         return;
       }
       if (this.mode === 'duelCpu' && this.phase !== 'cpuLevel') {

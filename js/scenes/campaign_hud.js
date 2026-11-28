@@ -125,6 +125,15 @@
     UI.text(ctx, sub, W / 2, y0 + 68, 12, '#bbbbbb', 'center');
   }
 
+  // The Boss Rush's clock (top middle): which boss of how many, and the time so far.
+  // r: { round, of, time }
+  function rushPanel(ctx, r, coop) {
+    const cx = coop ? W / 2 + 210 : W / 2, w = 250, y = coop ? 58 : 44;
+    UI.panel(ctx, cx - w / 2, y - 16, w, 32, 'rgba(43,25,61,0.82)');
+    UI.text(ctx, `BOSS ${r.round} OF ${r.of}`, cx - w / 2 + 14, y, 15, '#ffd23f');
+    UI.text(ctx, 'TIME ' + MG.BossRush.fmt(r.time), cx + w / 2 - 14, y, 15, '#ffffff', 'right');
+  }
+
   MG.CampaignHUD = {
     draw(ctx, m) {
       if (m.practice) practiceBoard(ctx, m.practice, m.t);
@@ -142,7 +151,9 @@
       if (m.boss) {
         UI.outlineText(ctx, m.boss.name, W / 2 + (m.coop ? 140 : 0), 102, 18, '#ff4d6d', 'center');
         UI.bar(ctx, W / 2 - 170 + (m.coop ? 140 : 0), 114, 340, 14, m.boss.frac, '#ff4d6d');
-      } else if (!m.coop) {
+      }
+      if (m.rush) rushPanel(ctx, m.rush, m.coop);
+      else if (!m.boss && !m.coop) {
         // how far along the map
         const x0 = 330, w = 360, y = 60;
         ctx.fillStyle = 'rgba(43,25,61,0.6)';
@@ -167,7 +178,7 @@
         UI.controlsPanel(ctx);
         return;
       }
-      if (o.state === 'play' && o.t < 3) {
+      if (o.state === 'play' && o.t < 3 && !o.L.noBanner) {
         const a = Math.min(1, (3 - o.t) / 0.8);
         ctx.globalAlpha = a;
         UI.outlineText(ctx, o.L.world, W / 2, 210, 26, '#ffd23f', 'center');

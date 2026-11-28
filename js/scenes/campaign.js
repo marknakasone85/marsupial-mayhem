@@ -13,11 +13,12 @@
     //       practice: true                               a new player's first map gets the practice corner
     //       { level, players: [{ id, cid, local }] }    local = 'SOLO' | 'P1' | 'P2', or null for a Wi-Fi player
     //       net: true                                    this computer hosts a Wi-Fi game
+    //       L: a map built in code instead of MG.LEVELS[level] (the Boss Rush's arenas)
     constructor(opts) {
       this.opts = opts;
       this.levelIndex = opts.level || 0;
       this.diff = MG.difficulty(); // Settings: EASY / NORMAL / HARD (pests' damage and toughness)
-      this.L = MG.LEVELS[this.levelIndex];
+      this.L = opts.L || MG.LEVELS[this.levelIndex];
       this.net = !!opts.net;
       this.groundY = MG.GROUND_Y;
       this.gravity = this.L.gravity || 1;
@@ -480,10 +481,10 @@
 
       this.updateGates(dt);
 
-      // boss arena
-      if (this.boss && !this.bossAwake && this.leader().x > this.arenaX + 100) {
+      // boss arena (holdBoss: the Boss Rush keeps the boss waiting while its banner shows)
+      if (this.boss && !this.bossAwake && !this.holdBoss && this.leader().x > this.arenaX + 100) {
         this.bossAwake = true;
-        this.fx.text(this.boss.x - 100, 200, `${this.boss.d.name} APPEARS!`, '#ff4d6d', 34);
+        if (!this.L.noBanner) this.fx.text(this.boss.x - 100, 200, `${this.boss.d.name} APPEARS!`, '#ff4d6d', 34);
         MG.Audio.gong();
         MG.Audio.playMusic('boss');
         for (const f of this.fighters) if (f.x < this.arenaX + 20) f.x = this.arenaX + 60;
@@ -508,16 +509,19 @@
         this.state = 'dead';
         this.stateT = 0;
       }
-      if (this.state === 'dead' && this.stateT > 1.8 && !this.menu) {
-        const items = [];
-        if (this.checkpoint) items.push({ label: 'Continue from Checkpoint', act: () => this.respawn() });
-        items.push({ label: 'Restart Map', act: () => this.restart() });
-        items.push(this.shopItem('then try again'));
-        items.push({ label: 'World Map', act: () => this.toWorldMap() });
-        if (this.net) items.push({ label: 'Back to Lobby', act: () => this.backToLobby() });
-        items.push({ label: this.net ? 'End Wi-Fi Game' : 'Main Menu', act: () => this.quit() });
-        this.menu = new MG.MenuList(items, W / 2, 244, { w: 340, h: 36, gap: 6, fontSize: 20 });
-      }
+      if (this.state === 'dead' && this.stateT > 1.8 && !this.menu) this.menu = this.deadMenu();
+    }
+
+    // What you can do after everyone is knocked out.
+    deadMenu() {
+      const items = [];
+      if (this.checkpoint) items.push({ label: 'Continue from Checkpoint', act: () => this.respawn() });
+      items.push({ label: 'Restart Map', act: () => this.restart() });
+      items.push(this.shopItem('then try again'));
+      items.push({ label: 'World Map', act: () => this.toWorldMap() });
+      if (this.net) items.push({ label: 'Back to Lobby', act: () => this.backToLobby() });
+      items.push({ label: this.net ? 'End Wi-Fi Game' : 'Main Menu', act: () => this.quit() });
+      return new MG.MenuList(items, W / 2, 244, { w: 340, h: 36, gap: 6, fontSize: 20 });
     }
 
     // Gates open once every pest in front of them is gone. Near a closed gate, hiding cats come out.
@@ -804,12 +808,16 @@
         goalOpen: !this.boss || !this.boss.alive, world: this, dummy: this.practice ? this.practice.dummy : null,
       });
       MG.CampaignHUD.draw(ctx, this.hudModel());
-      MG.CampaignHUD.overlays(ctx, {
-        state: this.state, stateT: this.stateT, t: this.t, L: this.L, score: this.score,
-        hpBonus: this.hpBonus, newBest: this.newBest, coop: this.coop, showControls: this.showControls, joeyGrew: this.joeyGrew, coinLine: this.coinLine,
-      });
+      MG.CampaignHUD.overlays(ctx, this.overlayModel());
+      if (this.drawExtra && !this.showControls) this.drawExtra(ctx); // (the Boss Rush's banners and results)
       if (this.menu && !this.showControls) { this.menu.draw(ctx); UI.menuBar(ctx, this.state === 'paused' ? 'back to the game' : null); }
       MG.drawScreenFlash(ctx, this.flashT / (this.flashMax || 1));
+    }
+    overlayModel() {
+      return {
+        state: this.state, stateT: this.stateT, t: this.t, L: this.L, score: this.score,
+        hpBonus: this.hpBonus, newBest: this.newBest, coop: this.coop, showControls: this.showControls, joeyGrew: this.joeyGrew, coinLine: this.coinLine,
+      };
     }
   };
 
@@ -870,7 +878,7 @@
     for (const gr of v.L.grass || []) if (vis(gr.x, gr.w + 100)) A.grass(ctx, gr.x, gr.w, v.groundY, v.t, false);
     v.fx.drawDecals(ctx);
     const goalX = v.L.length - 160;
-    if (v.goalOpen || vis(goalX)) A.finish(ctx, goalX + 60, v.groundY, v.t);
+    if (!v.L.noFinish && (v.goalOpen || vis(goalX))) A.finish(ctx, goalX + 60, v.groundY, v.t);
     for (const g of v.gates) if (vis(g.x)) A.gate(ctx, g.x, v.groundY, { open: g.lift, t: v.t, left: g.left });
     for (const c of v.crates) if (vis(c.x)) c.draw(ctx);
     if (v.dummy && vis(v.dummy.x)) v.dummy.draw(ctx);

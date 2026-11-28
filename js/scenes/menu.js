@@ -148,6 +148,11 @@
         { label: 'PLAY', act: () => MG.Engine.setScene(new MG.SelectScene({ mode: 'campaign' })) },
         { label: '2 PLAYERS', act: () => MG.Engine.setScene(new MG.SelectScene({ mode: 'coop' })) },
         { label: 'TOURNAMENT DUEL', act: () => MG.Engine.setScene(new MG.DuelMenuScene()) },
+        {
+          label: 'BOSS RUSH',
+          act: () => (MG.BossRush.beaten().length ? MG.Engine.setScene(new MG.BossRushMenuScene())
+            : this.say(['BOSS RUSH', 'Every boss you\'ve beaten, one after another, against the clock.', 'Beat the boss at the end of the first map to open it!'])),
+        },
         { label: 'SHOP', act: () => MG.Engine.setScene(new MG.ShopScene({ fromMenu: true })) },
       ];
       // No WI-FI button on public web pages (GitHub Pages): they can't reach a home share.
@@ -157,7 +162,7 @@
         { label: 'CONTROLS', act: () => { this.page = 'controls'; this.pageT = 0; } },
         { label: 'SETTINGS', act: () => MG.Engine.setScene(new MG.SettingsScene()) },
       );
-      this.menu = new MG.MenuList(items, W / 2, 222, { w: 290, h: 30, gap: 4, fontSize: 18 });
+      this.menu = new MG.MenuList(items, W / 2, 222, { w: 290, h: 28, gap: 3, fontSize: 18 });
       MG.Stickers.check(); // stickers from what's already saved (worlds cleared before the book existed...)
     }
 
