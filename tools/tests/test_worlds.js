@@ -149,6 +149,41 @@ check(croc.facing === -1, '...its eyes follow you');
 sc.player.x = zone.x + 230; hp0 = sc.player.hp;
 for (i = 0; i < 300 && sc.player.hp === hp0; i++) frames(1);
 check(sc.player.hp < hp0, 'swim near it and it SNAPS');
+// ...but a punch, kick, grenade or shot scares it under the water for a while (the owner, 28 Nov 2026)
+sc = arena(8, 'tank', 1500); zone = MG.waterZones(sc.L)[1];
+croc = npc(sc, { kind: 'croc', x: zone.x + 300 });
+check(sc.targets('player').indexOf(croc) >= 0 && croc.isProp && croc.noScore, 'a croc can be hit now, as a prop (no score, and joeys, magpies and champions leave it alone)');
+sc.player.x = croc.x - 70; sc.player.facing = 1; frames(20);
+var score0 = sc.score; hp0 = sc.player.hp;
+sc.player.facing = 1; press('KeyF', 20);
+check(croc.state === 'under' && !croc.alive && sc.targets('player').indexOf(croc) < 0, 'a punch on the snout: it dives under (SPLOOSH!)');
+check(sc.score === score0 && !croc.gone, '...never hurt, no points, and it\'s still in the water');
+for (i = 0; i < 60 * 6; i++) { frames(1); sc.player.x = croc.x - 40; }
+check(sc.player.hp === hp0 && croc.state === 'under', '...and it leaves you alone while it\'s under');
+var arcs = 0, bctx = new Proxy({}, { get: function (t, k) { if (k in t) return t[k]; if (k === 'arc') return function () { arcs++; }; if (k === 'createLinearGradient' || k === 'createRadialGradient') return function () { return { addColorStop: noop }; }; if (k === 'measureText') return function () { return { width: 10 }; }; return noop; }, set: function (t, k, v) { t[k] = v; return true; } });
+var a1 = arcs; croc.draw(bctx, sc); var early = arcs - a1;
+for (i = 0; i < 60 * 3.5; i++) frames(1);
+a1 = arcs; croc.draw(bctx, sc);
+check(early === 0 && arcs - a1 > 0 && croc.a > 0.7, '...out of sight, then bubbles show where it\'ll come back up');
+var snapRemote = MG.NPC.fromSnap(JSON.parse(JSON.stringify(croc.snap())));
+a1 = arcs; MG.NPC.drawState(bctx, snapRemote.kind, snapRemote.x, snapRemote.y, snapRemote.facing, snapRemote.a, snapRemote.mode, snapRemote.t, sc, '');
+check(snapRemote.mode === 1 && arcs - a1 > 0, '...Wi-Fi friends see the bubbles too');
+sc.player.x = zone.x - 200;
+for (i = 0; i < 60 * 2 && croc.state === 'under'; i++) frames(1);
+check(croc.state === 'idle' && croc.alive, 'after about 10 seconds it\'s back');
+sc.player.x = croc.x - 60; hp0 = sc.player.hp;
+for (i = 0; i < 300 && sc.player.hp === hp0; i++) frames(1);
+check(sc.player.hp < hp0, '...and snaps again');
+// a kick during the "!", and a grenade's blast
+sc = arena(8, 'boomer', 1500); zone = MG.waterZones(sc.L)[1];
+croc = npc(sc, { kind: 'croc', x: zone.x + 300 });
+sc.player.x = croc.x - 80; frames(5);
+for (i = 0; i < 200 && croc.state !== 'wind'; i++) { frames(1); sc.player.x = croc.x - 80; }
+sc.player.facing = 1; press('KeyE', 20);
+check(croc.state === 'under', 'a kick while it rears up (the "!") scares it off too');
+var croc2 = npc(sc, { kind: 'croc', x: zone.x + 560 });
+var g = new MG.Grenade(croc2.x + 20, croc2.y - 10, 0, 0, sc.player); sc.grenades.push(g); g.explode(sc);
+check(croc2.state === 'under', 'so does a grenade blast next to it');
 
 // ---- Smile Squad quokkas
 sc = arena(1, 'bins', 600);

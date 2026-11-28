@@ -237,7 +237,7 @@ MG.LEVELS = [
   },
   {
     id: 'cane-3', world: 'CANE FIELDS & COAST', name: 'MANGROVE MUD', theme: 'coast', music: 'coast',
-    tip: 'Crocodiles lurk in the mangroves. If you see eyes in the water... swim fast!',
+    tip: 'Crocodiles lurk in the mangroves. Swim fast, or PUNCH or KICK one to scare it off!',
     length: 5400,
     platforms: [{ x: 1250, y: 352, w: 170 }, { x: 2050, y: 352, w: 170 }, { x: 2280, y: 262, w: 150 }, { x: 3600, y: 352, w: 180 }, { x: 4200, y: 362, w: 160 }],
     grass: [{ x: 800, w: 240 }, { x: 4500, w: 240 }],

@@ -131,6 +131,13 @@
 - **Not on Wi-Fi** for now: friends' devices draw maps from the map list, and the arenas are built in code. 1 player or 2 on one keyboard.
 - **The title screen** has 9 lines now (8 on the web page), a little closer together, so they still fit above the copyright line.
 
+## Scaring off the crocs (28 Nov 2026; the owner said yes)
+
+- **Crocs in the water can be scared off, not beaten:** a punch, a kick, a special, a grenade's blast or a shot sends a croc under the water in a huff ("SPLOOSH! OFF YOU GO!") for 10 seconds. They're native animals, so they're never hurt and drop nothing. Near the end, bubbles and a ripple show where it'll come back up; then it rests 2.5 seconds before it can snap again. Its whole body counts, from the eyes down to the bottom, so swimmers can reach it.
+- **How players find out:** the first time a croc rears up on each map, "PUNCH or KICK it to scare it off!" shows above the "!", and Mangrove Mud's tip says so.
+- **Still a clue:** crocs never attack the pests. Joeys, magpies and the CPU champions leave crocs alone, and scaring one scores nothing.
+- The saltwater crocs on land (Darwin Harbour, the lair) were already beatable pests; nothing changed for them.
+
 ## Open questions for the owner
 
 1. **Price:** free on GitHub for sure; an itch.io page (free or pay what you want) is optional. Needed before release.

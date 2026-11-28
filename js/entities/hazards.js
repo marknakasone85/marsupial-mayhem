@@ -1,9 +1,10 @@
 // Animals in the maps that aren't pests (docs/VILLAINS.md, "Hazards and neutral animals"; the allies).
-// None of them can be hit. Placed in a map's `npcs` list: { kind, x, ... }.
+// None of them can be hurt. Placed in a map's `npcs` list: { kind, x, ... }.
 //  * emus:         an emu stampede runs across the screen when the players reach x (jump!)
 //  * cassowary:    wanders near x and kicks anyone who comes too close
 //  * croc:         lives in the water at x; its eyes watch you, and it snaps at swimmers
-//                  (it never bothers the pests... a clue)
+//                  (it never bothers the pests... a clue). A punch, kick, grenade or shot scares it:
+//                  it dives under in a huff for SCARE_T seconds (bubbles show where it'll come back)
 //  * quokka:       a Smile Squad helper: gives a heart, a supply drop or a tip, then hops off.
 //                  late: 'boss' or a gate number: turns up only after that fight is over ("just too late")
 //  * treeKangaroo: Matschie's tree-kangaroo on a branch (y): throws fruit at pests
@@ -17,6 +18,7 @@
   const CODE = { emu: 'e', emus: 'E', cassowary: 'c', croc: 'k', quokka: 'q', treeKangaroo: 't', quoll: 'o', pygmyPossum: 'p', wallaby: 'w', sloth: 's' };
   const KIND = { e: 'emu', E: 'emus', c: 'cassowary', k: 'croc', q: 'quokka', t: 'treeKangaroo', o: 'quoll', p: 'pygmyPossum', w: 'wallaby', s: 'sloth' };
   const alive = (world) => (world.fighters || []).filter((f) => f.state !== 'ko');
+  const SCARE_T = 10;   // seconds a scared croc stays under (the owner, 28 Nov 2026)
   const near = (world, x, r) => alive(world).filter((f) => Math.abs(f.x - x) < r);
   const QUOKKA_LINES = [
     'G\'day, champs! The Smile Squad\'s got your back!',
@@ -46,6 +48,27 @@
       this.speechT = 0;
     }
     say(text, secs = 3.5) { this.speech = text; this.speechT = secs; }
+
+    // A croc can be scared off: the map puts it in world.targets() as a prop (like a crate), so
+    // punches, kicks, specials, grenade blasts and shots reach it, while joeys, magpies and the
+    // CPU champions leave it alone. It's never hurt and drops nothing: it just dives under.
+    get alive() { return this.kind === 'croc' && !this.gone && this.state !== 'under'; }
+    get isProp() { return true; }
+    get noScore() { return true; }
+    // its head and body: from the eyes at the surface (or the head up out of the water in a lunge)
+    // down to the bottom, so swimmers can reach it too
+    get box() {
+      const up = this.state === 'idle' ? 0 : 100, w = 150, top = this.y - 36 - up;
+      return { x: this.facing > 0 ? this.x - 30 : this.x - w + 30, y: top, w, h: Math.max(56, MG.GROUND_Y - top) };
+    }
+    takeHit(hit, world) {
+      if (!this.alive) return 'miss';
+      this.state = 'under'; this.stateT = 0; this.a = 0; this.mode = 1;
+      world.fx.burst(this.x + this.facing * 40, this.y - 8, '#bde0fe', 26, 340);
+      world.fx.text(this.x + this.facing * 40, this.y - 80, U.choice(['SPLOOSH! OFF YOU GO!', 'IN A HUFF!', 'SCARED OFF!', 'NOT TODAY, CROC!']), '#9bf6ff', 24);
+      MG.Audio.splash();
+      return 'hit';
+    }
 
     update(dt, world) {
       this.t += dt;
@@ -138,6 +161,15 @@
       const zone = world.waterAt ? world.waterAt(this.homeX) : null;
       if (!zone) return;
       this.y = zone.surface;
+      if (this.state === 'under') {
+        // scared off: under the water for a while (a: how long it's been, for the bubbles)
+        this.mode = 1;
+        this.a = Math.min(1, this.stateT / SCARE_T);
+        if (this.stateT < SCARE_T) return;
+        this.state = 'idle'; this.stateT = 0; this.mode = 0; this.a = 0; this.cool = 2.5;
+        this.x = U.clamp(this.homeX, zone.x + 40, zone.x + zone.w - 40);
+        world.fx.burst(this.x, this.y - 4, '#bde0fe', 8, 160);
+      }
       const swimmers = alive(world).filter((f) => f.x > zone.x && f.x < zone.x + zone.w && f.y > zone.surface - 10);
       const watch = alive(world).reduce((a, b) => (!a || Math.abs(b.x - this.x) < Math.abs(a.x - this.x) ? b : a), null);
       if (watch) this.facing = watch.x > this.x ? 1 : -1; // the eyes follow you...
@@ -149,6 +181,8 @@
         if (prey && Math.abs(prey.x - this.x) < 150 && this.cool <= 0) {
           this.state = 'wind'; this.stateT = 0;
           world.fx.text(this.x, this.y - 60, '!', '#ff4d6d', 40);
+          // the first time on each map: how to scare it off
+          if (!world.crocHinted) { world.crocHinted = true; world.fx.text(this.x, this.y - 104, 'PUNCH or KICK it to scare it off!', '#ffffff', 20); }
         }
       } else if (this.state === 'wind') {
         this.a = Math.min(0.25, this.stateT * 0.5);
@@ -353,7 +387,7 @@
       const o = { t, facing };
       if (kind === 'emu') { A.shadow(ctx, x, MG.GROUND_Y, 30); A.emu(ctx, x, y, Object.assign(o, { run: true })); }
       else if (kind === 'cassowary') { A.shadow(ctx, x, MG.GROUND_Y, 34); A.cassowary(ctx, x, y, Object.assign(o, { kick: a, angry: a > 0 })); }
-      else if (kind === 'croc') A.croc(ctx, x, y, Object.assign(o, { lunge: a }));
+      else if (kind === 'croc') A.croc(ctx, x, y, Object.assign(o, mode === 1 ? { under: a } : { lunge: a }));
       else if (kind === 'quokka') { A.shadow(ctx, x, MG.GROUND_Y, 18); A.quokka(ctx, x, y, Object.assign(o, { shirt: true, wave: mode === 1, hop: mode === 2 })); }
       else if (kind === 'treeKangaroo') A.treeKangaroo(ctx, x, y, Object.assign(o, { sit: true, throwing: a }));
       else if (kind === 'quoll') { A.shadow(ctx, x, MG.GROUND_Y, 16); A.quoll(ctx, x, y, Object.assign(o, { run: mode === 1, scared: mode === 2, bite: a })); }

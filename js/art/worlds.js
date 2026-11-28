@@ -1430,6 +1430,7 @@
 
   // Saltwater crocodile in the water. lunge 0: only eyes and nostrils above the surface (watching);
   // lunge 0..1: the head rises and the jaws snap (open at 0.5, shut at 1).
+  // under 0..1: scared off and under the water; bubbles rise where it'll come back up near the end.
   A.croc = function (ctx, x, surfaceY, o) {
     o = o || {};
     const s = o.scale || 1, t = o.t || 0, lunge = k01(o.lunge);
@@ -1438,6 +1439,25 @@
     ctx.translate(x, surfaceY);
     ctx.scale((o.facing || 1) * s, s);
     ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    if (o.under !== undefined) {
+      const k = (k01(o.under) - 0.7) / 0.3;
+      if (k > 0) {
+        // a widening ripple, and bubbles popping up through it
+        const rp = (t * 0.8) % 1;
+        ctx.strokeStyle = `rgba(235,248,255,${(0.8 * (1 - rp) * Math.min(1, k * 2)).toFixed(3)})`; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.ellipse(20, 2, 30 + rp * 40, 4 + rp * 4, 0, 0, TAU); ctx.stroke();
+        ctx.strokeStyle = 'rgba(235,248,255,0.95)'; ctx.lineWidth = 2;
+        ctx.beginPath();
+        for (let j = 0; j < 6; j++) {
+          const p = (t * 1.3 + j * 0.19) % 1, bx = -10 + j * 12 + Math.sin(t * 5 + j) * 3, by = 4 - p * 30, r = 3 + (j % 2) * 2;
+          if (p > Math.min(1, k * 1.5)) continue;
+          ctx.moveTo(bx + r, by); ctx.arc(bx, by, r, 0, TAU);
+        }
+        ctx.stroke();
+      }
+      ctx.restore();
+      return;
+    }
     if (lunge < 0.02) {
       const bob = Math.sin(t * 1.5) * 1.2;
       // ripples

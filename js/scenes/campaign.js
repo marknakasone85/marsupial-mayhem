@@ -275,6 +275,7 @@
     targets(team) {
       if (team === 'enemy') return this.aliveFighters();
       const list = this.enemies.filter((e) => e.alive).concat(this.crates.filter((c) => c.alive));
+      for (const n of this.npcs) if (n.alive) list.push(n); // crocs in the water can be scared off
       const dummy = this.practice && this.practice.target();
       return dummy ? list.concat([dummy]) : list;
     }
