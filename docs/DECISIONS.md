@@ -138,6 +138,12 @@
 - **Still a clue:** crocs never attack the pests. Joeys, magpies and the CPU champions leave crocs alone, and scaring one scores nothing.
 - The saltwater crocs on land (Darwin Harbour, the lair) were already beatable pests; nothing changed for them.
 
+## Pop-up words that make room (29 Nov 2026; the owner asked for it)
+
+- **The problem:** in busy fights pop-up words piled up on each other (for example "BOING! (gumleaf shield)" stacked on itself in a two-player fight).
+- **Chosen:** the newest word goes exactly where it was said, and older words slide out of its way. Moving the new word instead was tried first, but it could push a word far from where the action was (a long line got pushed down past a column of punch words). Repeats within 0.4 s on the same spot merge with a count ("x3"), and numbers add up, rather than showing a stack of the same word.
+- **Not chosen:** a cap on how many words show. It would hide feedback; with the new layout, crowding only happens in a true pile-up, and then the words pushed off the screen fade out fast.
+
 ## Open questions for the owner
 
 1. **Price:** free on GitHub for sure; an itch.io page (free or pay what you want) is optional. Needed before release.

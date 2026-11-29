@@ -119,7 +119,7 @@
         f.napping = f.napT > 1;
         if (f.napping) {
           f.heal(7 * dt);
-          if (Math.random() < dt * 1.5) world.fx.text(f.x + 20, f.y - f.h - 10, 'Zzz', '#bde0fe', 20);
+          if (Math.random() < dt * 1.5) world.fx.text(f.x + 20, f.y - f.h - 10, 'Zzz', '#bde0fe', 20, { trail: true });
         }
       },
       hit(f, hit) { if (f.napping) { hit.dmg *= 2; hit.wakeUp = true; } return hit; },

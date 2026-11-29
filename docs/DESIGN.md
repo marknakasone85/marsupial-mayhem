@@ -220,6 +220,14 @@ The owner asked for better graphics that keep the game small. Everything stays d
   - Measured in Chrome without a graphics chip (standing in for an old phone): a whole frame went from 6.5-9.9 ms to 2.5-5.5 ms across the 12 worlds. The background alone went from 1.1-3.4 ms to 0.4-2.4 ms, and the light from 4.0-5.0 ms to 1.3-2.0 ms. Filling a full-screen gradient took 0.93 ms; copying the finished picture took 0.12 ms.
   - It looks the same: every world, day and sunset, matched the old drawing to within 2 levels out of 255 (5 with the light on, from rounding in the see-through layers), at 1, 1.37 and 2 real pixels per game pixel.
   - Safety: pictures are made only when they can be copied 1:1 (the slow-motion finisher's zoom is drawn directly), only the part on screen is kept, at most 16 pictures and about 80 MB are kept, and if pictures ever keep being remade the game switches them off and draws directly. With a graphics chip the game was already fast; it copies the same pictures there.
+- **Pop-up words that make room** (the owner's go-ahead, 29 Nov 2026; `fx.text` in `js/core/fx.js`): in a busy fight the comic words (POW!, +100, BOING!...) used to pile up on top of each other. Now:
+  - a new word always appears where it was said, and any words it would cover slide quickly out of its way (up if they're level or higher, down if they're lower), the nearest first, so stacked words keep their order and read like a list rising together;
+  - the same word said again on the same spot within 0.4 seconds bounces there again and counts ("BOING! (gumleaf shield) x5", "POK! x3" from the gatling); coin and point numbers add up instead ("+5" then "+3" make "+8"; coins and points stay apart);
+  - lines said together keep their order (the emu stampede's headline and the line under it);
+  - long lines tilt less, so they don't cover the lines around them;
+  - a word pushed off the screen fades out fast;
+  - words meant to float up one after another (a napping wombat's Zzz, a coughing pest) pass `{ trail: true }` and never merge.
+  Wi-Fi friends' views replay the same calls, so they get the same layout.
 
 ## Content guardrails
 

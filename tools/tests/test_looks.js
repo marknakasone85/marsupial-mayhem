@@ -384,5 +384,64 @@ var mErr = null;
 try { MG.Engine.setScene(new MG.CampaignScene({ charId: 'boomer', level: 26 })); frames(3); } catch (e) { mErr = '' + e; }
 check(!mErr, 'a map still draws everything without pictures' + (mErr ? ': ' + mErr : ''));
 
+// ---- pop-up words make room for each other (29 Nov 2026: "BOING! (gumleaf shield)" piled up on itself)
+function clash(list) { // two words still showing that cover each other (where they're heading)
+  var live = list.filter(function (t) { return t.life > 0.1; });
+  for (var i = 0; i < live.length; i++) for (var j = i + 1; j < live.length; j++) if (MG.FX.textCovers(live[i], live[j])) return live[i].str + ' / ' + live[j].str;
+  return null;
+}
+function goesTo(t) { return t.y + (t.dy || 0); }
+var px = new MG.FX();
+for (var q = 0; q < 5; q++) { if (q) px.update(0.1); px.text(400, 300, 'BOING! (gumleaf shield)', '#b7e4c7', 16); }
+check(px.texts.length === 1 && MG.FX.textLabel(px.texts[0]) === 'BOING! (gumleaf shield) x5', 'the same words said again on the same spot bounce there with a count, not a pile (' + px.texts.map(MG.FX.textLabel).join(', ') + ')');
+check(Math.abs(goesTo(px.texts[0]) - 300) < 1 && px.texts[0].bump > 0, '...back where it was said, with a little bounce');
+px = new MG.FX(); px.text(400, 300, '+5', '#ffd23f', 14); px.update(0.05); px.text(410, 302, '+3', '#ffd23f', 14);
+check(px.texts.length === 1 && px.texts[0].str === '+8', 'coin numbers on the same spot add up (+5 and +3 make +8)');
+px.text(410, 300, '+100', '#ffd23f', 24);
+check(px.texts.length === 2 && !clash(px.texts), '...but points (a bigger number) stay apart from coins');
+px = new MG.FX(); ['POW!', 'BIFF!', 'BAM!', 'SMACK!'].forEach(function (w) { px.text(500, 260, w, '#ffd23f', 30); px.update(0.03); });
+check(px.texts.length === 4 && !clash(px.texts), 'different words on the same spot never cover each other' + (clash(px.texts) ? ': ' + clash(px.texts) : ''));
+check(Math.abs(goesTo(px.texts[3]) - 260) < 2 && goesTo(px.texts[2]) < goesTo(px.texts[3]) && goesTo(px.texts[1]) < goesTo(px.texts[2]) && goesTo(px.texts[0]) < goesTo(px.texts[1]), '...the newest stays where it was said and the older ones slide up above it, like a list');
+for (q = 0; q < 20; q++) px.update(0.02);
+check(!clash(px.texts), '...and they rise together, still apart');
+px = new MG.FX(); px.text(480, 150, 'EMU STAMPEDE! JUMP!', '#ff4d6d', 32); px.text(480, 186, '(a line meant to sit underneath it, as the emus have)', '#ffffff', 15);
+check(goesTo(px.texts[1]) > goesTo(px.texts[0]) && goesTo(px.texts[1]) === 186 && !clash(px.texts), 'a headline keeps the line said under it (the line stays put, the headline makes room above)');
+var pairOk = true;
+for (run = 0; run < 20; run++) { // even with other words in the way, the pair keeps its order
+  px = new MG.FX(); px.text(400, 210, 'UPPERCUT!', '#ffb703', 34); px.text(400, 159, '+100', '#ffd23f', 24); px.update(0.1);
+  var head = px.text(180, 150, 'EMU STAMPEDE! JUMP!', '#ff4d6d', 32), sub = px.text(180, 186, '(a line meant to sit underneath it, as the emus have)', '#ffffff', 15);
+  if (!(goesTo(sub) > goesTo(head)) || goesTo(sub) !== 186 || clash(px.texts)) pairOk = false;
+}
+check(pairOk, '...even with other words around them: lines said together keep their order');
+px = new MG.FX(); px.text(400, 300, 'SNAP!', '#ff4d6d', 30); px.update(0.5); px.text(400, 300, 'SNAP!', '#ff4d6d', 30);
+check(px.texts.length === 2 && !clash(px.texts), 'the same word much later is a new word, placed clear of the old one');
+px = new MG.FX(); for (q = 0; q < 3; q++) { px.text(400, 300, 'Zzz', '#bde0fe', 20, { trail: true }); px.update(0.1); }
+check(px.texts.length === 3 && !clash(px.texts), 'words meant to trail (Zzz) float up one after another, apart');
+var crowdOk = true, crowdClash = null, run;
+for (run = 0; run < 20; run++) {
+  px = new MG.FX();
+  for (q = 0; q < 30; q++) { var placed = px.text(480, 200, 'WORD NUMBER ' + q + '!', '#ffffff', 26); if (goesTo(placed) !== 200) crowdOk = false; px.update(0.01); }
+  if (px.texts.some(function (t) { return t.life > 0.1 && (goesTo(t) < 0 || goesTo(t) > 540); })) crowdOk = false; // still on the screen
+  crowdClash = crowdClash || clash(px.texts);
+}
+check(crowdOk && !crowdClash, 'thirty words at once: each appears where it was said, none covers another, and words pushed off the screen fade fast' + (crowdClash ? ': ' + crowdClash : ''));
+px = new MG.FX(); px.text(400, 300, 'GATE OPEN! CHECKPOINT! THIS WAY!', '#9ef01a', 28);
+check(Math.abs(px.texts[0].rot) <= 0.06, 'long lines tilt less, so they don\'t cover the lines next to them');
+px = new MG.FX(); px.text(400, 300, 'POK!', '#fff', 20); px.text(400, 300, 'POK!', '#fff', 20); px.text(400, 300, 'POK!', '#fff', 20);
+var said = [], wctx = makeCtx(); wctx.fillText = function (str) { said.push(str); }; wctx.strokeText = noop;
+px.draw(wctx);
+check(said.indexOf('POK! x3') >= 0, 'the count is drawn with the word (POK! x3)');
+// in a real map: a shielded marsupial hit six times shows one word that counts
+fresh(); MG.Engine.setScene(new MG.CampaignScene({ charId: 'boomer', level: 0 })); frames(2);
+var psc = scene(), pf = psc.player || psc.players[0].f, foe = { x: pf.x + 40, y: pf.y, team: 'enemy', h: 40 };
+psc.fx.texts = []; pf.powerUp('shield');
+for (q = 0; q < 6; q++) { pf.invuln = 0; pf.takeHit({ dmg: 10, kbx: 100, kby: -50, stun: 0.2, from: foe }, psc); frames(3); }
+var boing = psc.fx.texts.filter(function (t) { return t.str.indexOf('BOING') === 0; });
+check(boing.length === 1 && boing[0].n === 6, 'a shield hit six times in a map shows one BOING that counts to 6 (' + boing.map(MG.FX.textLabel).join(', ') + ')');
+// Wi-Fi friends see the same: replayed words make room too
+var gx = new MG.FX();
+MG.Sync.replay(gx, { fx: [['text', [300, 250, 'BOING! (gumleaf shield)', '#b7e4c7', 16]], ['text', [300, 250, 'BOING! (gumleaf shield)', '#b7e4c7', 16]], ['hitText', [300, 250, false, 'punch']], ['text', [300, 250, 'Zzz', '#bde0fe', 20, { trail: true }]]], au: [] });
+check(gx.texts.length === 3 && gx.texts[0].n === 2 && !clash(gx.texts), 'a Wi-Fi friend\'s view counts repeats and keeps words apart too');
+
 fresh();
 done('looks');

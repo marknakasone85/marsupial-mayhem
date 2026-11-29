@@ -360,7 +360,7 @@
         const away = this.x >= this.fleeFrom ? 1 : -1;
         this.facing = away;
         this.vx = away * d.speed * 1.2;
-        if (Math.random() < dt * 2) world.fx.text(this.x, this.y - d.h - 10, 'COUGH!', '#9ef01a', 16);
+        if (Math.random() < dt * 2) world.fx.text(this.x, this.y - d.h - 10, 'COUGH!', '#9ef01a', 16, { trail: true });
         return;
       }
 

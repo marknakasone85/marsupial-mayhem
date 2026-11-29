@@ -8,6 +8,30 @@
   const HOOK_WORDS = ['KA-POW!', 'BIG BIFF!', 'UPPERCUT!'];
   const KICK_WORDS = ['THWACK!', 'KA-THUMP!', 'BOOT!', 'WALLOP!', 'KICKED!'];
 
+  // Pop-up words (fx.text) make room for each other instead of piling up:
+  // - a new word always appears where it was said; words it would cover slide out of its way, up if
+  //   they're level with it or higher, down if they're lower, and so on for any words those reach.
+  //   So the newest word sits where the action is, older ones stack above it like a list, and a
+  //   headline keeps the line said under it. A word pushed off the screen fades out fast;
+  // - the same words said again on the same spot within REPEAT seconds bounce there again, counting
+  //   ("BOING! x3"; numbers add up instead: +5 and +3 make +8), unless the caller passes { trail: true }
+  //   for words meant to float up one after another (Zzz).
+  const TEXT_LIFE = 0.8, TEXT_POP = 0.15, TEXT_BUMP = 0.12, TEXT_GAP = 3, TEXT_TOP = 30, TEXT_BOTTOM = 530, REPEAT = 0.4;
+  const NUMBER = /^\+\d+$/;
+  const textLabel = (t) => (t.n > 1 && !NUMBER.test(t.str) ? `${t.str} x${t.n}` : t.str);
+  // the box a word covers on screen, its tilt included (bold capitals are about 0.62 of the size wide, plus the outline)
+  const textBox = (t) => {
+    const w = textLabel(t).length * t.size * 0.62 + t.size * 0.4, h = t.size * 1.15;
+    const c = Math.abs(Math.cos(t.rot)), s = Math.abs(Math.sin(t.rot));
+    return { w: w * c + h * s, h: w * s + h * c };
+  };
+  const textY = (t) => t.y + (t.dy || 0); // where a word is heading (it slides there quickly)
+  const coversAt = (a, ay, b, by) => {
+    const A = textBox(a), B = textBox(b);
+    return Math.abs(a.x - b.x) < (A.w + B.w) / 2 && Math.abs(ay - by) < (A.h + B.h) / 2;
+  };
+  const covers = (a, b) => coversAt(a, textY(a), b, textY(b));
+
   // Player-facing settings. Blood is ON by default (the owner's choice); OFF swaps it for rainbow confetti.
   MG.Settings = { blood: MG.Save.get('blood', true) };
   MG.toggleBlood = () => {
@@ -107,8 +131,50 @@
       ctx.globalAlpha = 1;
     }
 
-    text(x, y, str, color = '#fff', size = 30) {
-      this.texts.push({ x, y, str, color, size, life: 0.8, rot: U.rand(-0.25, 0.25) });
+    // opts.trail: words meant to float up one after another (Zzz), never merged into one
+    text(x, y, str, color = '#fff', size = 30, opts) {
+      str = String(str);
+      // long lines tilt less, so they don't cover what's above and below them
+      const t = { x, y, dy: 0, str, color, size, life: TEXT_LIFE, rot: U.rand(-0.25, 0.25) * Math.min(1, 7 / Math.max(1, str.length)), n: 1, since: 0, bump: 0 };
+      const num = NUMBER.test(str);
+      if (opts && opts.trail) t.trail = true;
+      else {
+        const same = this.texts.find((o) => o.since < REPEAT && o.life > 0.1 && !o.trail && covers(o, t) &&
+          (o.str === str || (num && NUMBER.test(o.str) && o.color === color && o.size === size)));
+        if (same) { // said again: it slides back to where it was said and bounces
+          if (num) same.str = '+' + (Number(same.str.slice(1)) + Number(str.slice(1)));
+          else same.n++;
+          same.x = x; same.dy = y - same.y; same.since = 0; same.bump = TEXT_BUMP; same.life = TEXT_LIFE - TEXT_POP;
+          this.makeRoom(same);
+          return same;
+        }
+      }
+      this.makeRoom(t);
+      this.texts.push(t);
+      return t;
+    }
+
+    // Words that a new pop-up (t) would cover slide away from it. On each side the nearest settle first,
+    // each just clear of the new word and of the nearer ones, so stacked words keep their order.
+    makeRoom(t) {
+      const ty = textY(t), live = this.texts.filter((o) => o !== t && o.life > 0.1);
+      for (const dir of [-1, 1]) {
+        const side = live.filter((o) => (dir < 0 ? textY(o) <= ty + 1 : textY(o) > ty + 1))
+          .sort((a, b) => (dir < 0 ? textY(b) - textY(a) : textY(a) - textY(b)));
+        const settled = [t];
+        for (const o of side) {
+          let y = textY(o);
+          for (let pass = 0; pass < 12; pass++) {
+            const p = settled.find((p) => coversAt(o, y, p, textY(p)));
+            if (!p) break;
+            y = textY(p) + dir * ((textBox(o).h + textBox(p).h) / 2 + TEXT_GAP);
+          }
+          if (y === textY(o)) { settled.push(o); continue; }
+          o.dy = y - o.y;
+          if (y < TEXT_TOP || y > TEXT_BOTTOM) o.life = Math.min(o.life, 0.1); // no room: fade out fast
+          else settled.push(o);
+        }
+      }
     }
 
     // kind: 'punch', 'hook' (a combo's third punch) or 'kick'; anything else uses the general words
@@ -243,6 +309,9 @@
       for (const t of this.texts) {
         t.y -= 50 * dt;
         t.life -= dt;
+        t.since += dt;
+        if (t.bump > 0) t.bump = Math.max(0, t.bump - dt);
+        if (t.dy) { const k = Math.abs(t.dy) < 0.5 ? t.dy : t.dy * Math.min(1, dt * 22); t.y += k; t.dy -= k; } // sliding out of the way
       }
       this.texts = this.texts.filter((t) => t.life > 0);
       if (this.rings) {
@@ -340,14 +409,15 @@
       }
       ctx.globalAlpha = 1;
       for (const t of this.texts) {
-        const age = 0.8 - t.life;
-        const pop = age < 0.15 ? U.easeOutBack(age / 0.15) : 1;
+        const age = TEXT_LIFE - t.life;
+        let pop = age < TEXT_POP ? U.easeOutBack(age / TEXT_POP) : 1;
+        if (t.bump > 0) pop *= 1 + 0.3 * (t.bump / TEXT_BUMP); // said again: a little bounce
         ctx.save();
         ctx.translate(t.x, t.y);
         ctx.rotate(t.rot);
         ctx.scale(pop, pop);
         ctx.globalAlpha = Math.min(1, t.life * 3);
-        MG.UI.outlineText(ctx, t.str, 0, 0, t.size, t.color, 'center');
+        MG.UI.outlineText(ctx, textLabel(t), 0, 0, t.size, t.color, 'center');
         ctx.restore();
       }
       ctx.globalAlpha = 1;
@@ -364,4 +434,7 @@
       ctx.fill();
     }
   };
+  // for the tests: whether two pop-up words cover each other (where they're heading), and what one says
+  MG.FX.textCovers = covers;
+  MG.FX.textLabel = textLabel;
 })();
