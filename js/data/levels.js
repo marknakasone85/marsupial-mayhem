@@ -663,7 +663,7 @@ MG.LEVELS = [
   // Map 28: free the True Smiles (the loyal quokkas) from their cages. A cage counts for the gates like
   // a pest; spare: true leaves one out of that (the one hidden up high, for the Jailbreak! sticker).
   {
-    id: 'grin-pens', world: 'GRIN ISLE', name: 'THE QUOKKA PENS', theme: 'grinisle', music: 'grinisle', after: 'grin-3',
+    id: 'grin-pens', world: 'GRIN ISLE', name: 'THE QUOKKA PENS', theme: 'grinisle', music: 'grinisle', after: 'grin-3', storyBefore: 'truesmiles',
     tip: 'Break the cages to free the True Smiles! Their real smiles beat the Hypnotic Grin. (One is hidden up high...)',
     length: 5300,
     platforms: [{ x: 1000, y: 352, w: 180 }, { x: 2440, y: 352, w: 170 }, { x: 2650, y: 262, w: 150 }, { x: 3350, y: 362, w: 170 }],
@@ -693,7 +693,7 @@ MG.LEVELS = [
   // champions take turns beside you (allyCount at once), with three True Smiles, a quoll and a
   // tree-kangaroo. At the end: the Croc Emperor's last stand.
   {
-    id: 'grin-beach', world: 'GRIN ISLE', name: 'THE BATTLE OF GRIN BEACH', theme: 'grinisle', music: 'boss', sky: 'sunset', after: 'grin-4', battle: true,
+    id: 'grin-beach', world: 'GRIN ISLE', name: 'THE BATTLE OF GRIN BEACH', theme: 'grinisle', music: 'boss', sky: 'sunset', after: 'grin-4', storyBefore: 'horn', battle: true,
     tip: 'The final battle! Beat each wave to push the reptiles back. Champions take turns beside you, and the True Smiles have your back.',
     length: 7200,
     platforms: [{ x: 1100, y: 352, w: 180 }, { x: 2500, y: 352, w: 170 }, { x: 3900, y: 352, w: 180 }, { x: 5300, y: 362, w: 170 }],

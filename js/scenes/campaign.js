@@ -111,6 +111,12 @@
       }
     }
 
+    // A player who drops in as a champion who's fighting beside the team: that champion swaps out (taking turns).
+    noTwin(cid) {
+      if (!this.allyPool) return;
+      this.allyPool = this.allyPool.filter((c) => c !== cid);
+      this.allies.forEach((a, i) => { if (a.def.id === cid && this.allyPool.length) this.dropInAlly(i, this.nextAlly()); });
+    }
     // The next champion waiting their turn (taking turns: allyCount).
     nextAlly() {
       const pool = this.allyPool;
@@ -346,6 +352,7 @@
         const lead = this.leader();
         const slot = this.addSlot({ id: from, cid: m.cid, local: null }, lead.x - 50);
         slot.f.invuln = 2;
+        this.noTwin(m.cid);
         if (this.slots.length > this.scaledFor) this.scaleForPlayers(this.slots.length);
         this.fx.text(slot.f.x, slot.f.y - 150, `P${from + 1} JOINED!`, MG.PLAYER_COLORS[from % 4], 28);
         MG.Audio.powerUp();
@@ -848,13 +855,18 @@
       this.fx.text(lead.x, lead.y - 160, 'BACK ON YOUR FEET!', '#ffd23f', 28);
     }
     goLevel(i) {
-      MG.Engine.setScene(new MG.CampaignScene({ level: i, net: this.net, players: this.currentPlayers(), practice: true }));
+      const players = this.currentPlayers();
+      const make = () => new MG.CampaignScene({ level: i, net: this.net, players, practice: true });
+      if (i === this.levelIndex) MG.Engine.setScene(make()); // (Restart, Play Again)
+      else MG.Story.startLevel(i, make, this.net); // "Next Map": its story first, if it has one
     }
     restart() { this.goLevel(this.levelIndex); }
     backToLobby() {
       MG.Net.send({ t: 'toLobby' }, 'all', true);
+      // after a win the lobby offers the next map on the path (never a locked one or a secret), else this one
+      const next = this.state === 'won' ? MG.Progress.next(this.levelIndex) : -1;
       MG.Engine.setScene(new MG.LobbyScene({
-        resume: true, level: Math.min(this.levelIndex + (this.state === 'won' ? 1 : 0), MG.LEVELS.length - 1),
+        resume: true, level: next >= 0 ? next : this.levelIndex,
         players: this.slots.map((s) => ({ id: s.id, cid: s.cid, ready: true })),
       }));
     }

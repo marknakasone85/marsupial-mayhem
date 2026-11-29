@@ -40,6 +40,17 @@
       return null;
     },
     markSeen(id) { const seen = MG.Save.get('story', {}) || {}; seen[id] = 1; MG.Save.set('story', seen); },
+    // Start map i: its story first if it has one not seen yet (storyBefore: the betrayal, the lair, the True
+    // Smiles, the Emperor's horn), then the map. The world map, "Next Map" and the shop's PLAY all come
+    // through here, so a story is never skipped or played after the map it introduces. make() builds the map.
+    startLevel(i, make, net) {
+      const L = MG.LEVELS[i], seen = MG.Save.get('story', {}) || {};
+      if (L && L.storyBefore && !seen[L.storyBefore] && Object.prototype.hasOwnProperty.call(MG.STORY, L.storyBefore)) {
+        MG.Engine.setScene(new MG.StoryScene({ id: L.storyBefore, net, after: make }));
+        return;
+      }
+      MG.Engine.setScene(make());
+    },
 
     // How long a panel's little animation lasts (walks, speech, bursts), in seconds.
     length(p) {
@@ -456,9 +467,7 @@
         return new MG.CampaignScene({ level: i, net: this.net, players: this.players, practice: true });
       };
       // some maps have a story first (the betrayal on Grin Isle...)
-      const seen = MG.Save.get('story', {}) || {};
-      if (L.storyBefore && !seen[L.storyBefore]) { MG.Engine.setScene(new MG.StoryScene({ id: L.storyBefore, net: this.net, after: go })); return; }
-      MG.Engine.setScene(go());
+      MG.Story.startLevel(i, go, this.net);
     }
     leave() {
       if (this.net) {

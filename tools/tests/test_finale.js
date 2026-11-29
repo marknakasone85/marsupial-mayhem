@@ -267,7 +267,58 @@ asHost();
   if (li === PENS) check(!gErr && snap.en.some(function (e) { return e[1] === 'cage' && !e[6]; }) && snap.np.some(function (n) { return n[0] === 'm'; }), 'a Wi-Fi friend sees the cages and the freed True Smile' + (gErr ? ': ' + gErr : ''));
   else check(!gErr && snap.ba > 0.29 && snap.al.length === 3 && hs.enemies.some(function (e) { return e.wave; }), 'a Wi-Fi friend sees the battle: its bar, the champions (3 with 2 players) and the waves' + (gErr ? ': ' + gErr : ''));
 });
+// after a win, Back to Lobby offers the next map on the path (29 Nov 2026 review: it offered the next in the list)
+var lobbyAfter = function (id) {
+  fresh(); MG.LEVELS.forEach(function (L) { if (L.id !== 'grin-beach') MG.Progress.clear(L.id); });
+  if (id !== 'grin-beach') { MG.Progress.clear('grin-3'); }
+  var cleared = MG.Progress.cleared(); ['grin-pens', 'grin-4', 'grin-beach'].forEach(function (k) { delete cleared[k]; }); MG.Save.set('cleared', cleared);
+  MG.Engine.setScene(new MG.CampaignScene({ level: lv(id), net: true, players: [{ id: 0, cid: 'boomer', local: null }] }));
+  var hs = scene(); hs.boss && (hs.boss.alive = false); hs.win(); hs.backToLobby();
+  return scene() instanceof MG.LobbyScene ? MG.LEVELS[scene().level].id : sceneName();
+};
+var la = [lobbyAfter('grin-3'), lobbyAfter('grin-pens'), lobbyAfter('grin-4'), lobbyAfter('grin-beach')];
+check(la.join() === 'grin-pens,grin-4,grin-beach,grin-beach', 'Wi-Fi Back to Lobby after a win offers the next map on the path: the pens, the lair, the beach, then the beach again (' + la.join(', ') + ')');
+// a friend who drops in as a champion who's fighting: the champion swaps out
+fresh(); MG.Engine.setScene(new MG.CampaignScene({ level: BEACH, net: true, players: [{ id: 0, cid: 'boomer', local: null }] }));
+var hb = scene(), twin = hb.allies[0].def.id;
+hb.onNet({ t: 'pick', cid: twin, ready: true }, 1);
+check(hb.slots.length === 2 && hb.slots[1].cid === twin && hb.allies.every(function (a) { return a.def.id !== twin; }) && hb.allyPool.indexOf(twin) < 0, 'a friend who drops in as ' + twin + ' (fighting as a champion) takes over: that champion swaps out');
 MG.Net.send = realSend; MG.Net.role = null; MG.Net.id = null; MG.Net.status = 'off'; MG.Net.token = null; MG.Net.onMessage = null;
+
+// ---- a map's story comes first, however you get there (the world map, "Next Map", the shop's PLAY)
+fresh(); Object.keys(MG.STORY).forEach(function (id) { if (['truesmiles', 'horn', 'lair'].indexOf(id) < 0) MG.Story.markSeen(id); });
+MG.LEVELS.slice(0, 24).forEach(function (L) { MG.Progress.clear(L.id); });
+sc = play('grin-3'); sc.boss.alive = false; sc.win();
+var nextItem = sc.menu.items.find(function (i) { return i.label === 'Next Map'; });
+nextItem.act(); frames(2);
+check(scene() instanceof MG.StoryScene && scene().id === 'truesmiles', '"Next Map" after the lighthouse: the True Smiles\' story first...');
+for (q = 0; q < 30 && scene() instanceof MG.StoryScene; q++) { frames(25); press('Space', 2); }
+check(sceneName() === 'Campaign' && scene().L.id === 'grin-pens', '...then the Quokka Pens');
+scene().boss.alive = false; scene().win(); scene().menu.items.find(function (i) { return i.label === 'Next Map'; }).act(); frames(2);
+check(scene() instanceof MG.StoryScene && scene().id === 'lair', '"Next Map" after the pens: the lair\'s story first (it used to be skipped this way)');
+for (q = 0; q < 30 && scene() instanceof MG.StoryScene; q++) { frames(25); press('Space', 2); }
+scene().boss.alive = false; scene().win();
+var shopItem = scene().menu.items.find(function (i) { return /^Shop/.test(i.label); }); shopItem.act(); frames(2);
+var shop = scene(); check(shop instanceof MG.ShopScene && shop.level === BEACH, 'after the lair the shop\'s PLAY points at the beach...');
+shop.done();
+check(scene() instanceof MG.StoryScene && scene().id === 'horn', '...and PLAY shows the Emperor\'s horn first');
+for (q = 0; q < 30 && scene() instanceof MG.StoryScene; q++) { frames(25); press('Space', 2); }
+check(sceneName() === 'Campaign' && scene().L.id === 'grin-beach', '...then the battle');
+sc = scene(); sc.restart(); frames(2);
+check(sceneName() === 'Campaign' && scene().L.id === 'grin-beach', 'Restart goes straight back in (the story was seen)');
+
+// ---- the battle bar with 3 or 4 players sits under their panels, out of their way
+var spots = [], realText = MG.UI.text;
+MG.UI.text = function (ctx, str, x, y) { if (str === 'MARSUPIALS') spots.push([x, y]); return realText.apply(this, arguments); };
+fresh(); sc = play('grin-beach', [0, 1, 2, 3].map(function (i) { return { id: i, cid: ['boomer', 'tank', 'zip', 'earl'][i], local: i === 0 ? 'P1' : i === 1 ? 'P2' : null }; }));
+frames(2); spots = []; MG.CampaignHUD.draw(makeCtx(), sc.hudModel());
+var many = spots.slice(); spots = [];
+sc.bossAwake = true; MG.CampaignHUD.draw(makeCtx(), sc.hudModel()); var manyBoss = spots.slice(); spots = [];
+fresh(); sc = play('grin-beach', [{ id: 0, cid: 'boomer', local: 'P1' }, { id: 1, cid: 'tank', local: 'P2' }]); frames(2);
+spots = []; MG.CampaignHUD.draw(makeCtx(), sc.hudModel()); var two = spots.slice();
+MG.UI.text = realText;
+check(many.length === 1 && many[0][1] >= 115 && two.length === 1 && two[0][1] < 60, 'with 3-4 players the battle bar is one slim row under their panels (2 players: top right, as before)');
+check(manyBoss.length === 0, '...and in the last stand the boss bar takes its place');
 
 fresh();
 done('finale');

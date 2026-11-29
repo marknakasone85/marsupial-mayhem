@@ -315,8 +315,11 @@
       }
       if (this.opts.fromMenu) { MG.Engine.setScene(new MG.MenuScene()); return; }
       if (this.opts.toMap) { this.mapExit(); return; }
-      if (this.net) MG.Net.send({ t: 'start', mode: 'campaign', level: this.level }, 'all', true);
-      MG.Engine.setScene(new MG.CampaignScene({ level: this.level, net: this.net, players: this.players, practice: true }));
+      const make = () => {
+        if (this.net) MG.Net.send({ t: 'start', mode: 'campaign', level: this.level }, 'all', true);
+        return new MG.CampaignScene({ level: this.level, net: this.net, players: this.players, practice: true });
+      };
+      MG.Story.startLevel(this.level, make, this.net); // (a map's story first, if it has one)
     }
     // Back to the Marsupial World map, standing where we were.
     mapExit() {

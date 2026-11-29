@@ -148,12 +148,14 @@
 
 - **What:** loyal quokkas to free (the True Smiles, in the Quokka Pens, map 28) and a final battle of many reptiles against many marsupials (the Battle of Grin Beach, map 29), plus a bigger finale. Details in `DESIGN.md` ("The bigger ending").
 - **Chosen: the battle after the lair,** as the owner described it (help the quokkas, *then* the final battle). The Croc Emperor, beaten in his lair, sounds his horn; his last stand ends the battle. Not chosen: the battle before the lair (keeping the lair's fight last).
-- **Names are placeholders:** the True Smiles, the Quokka Pens, the Warden, the Battle of Grin Beach.
+- **Names confirmed by the owner** (29 Nov 2026): the True Smiles, the Quokka Pens, the Warden, the Battle of Grin Beach.
+- **Old saves follow the new order** (the owner's choice, 29 Nov 2026): a save that had beaten the Evil Lighthouse but not the Lair finds the Lair locked until the Quokka Pens are cleared, so the story plays in order. Not chosen: keeping the Lair open for those saves.
 - **Cages are pests that can't fight:** they count for the gates, so CPU champions, joeys and bots break them, and Wi-Fi friends get them in the usual updates. One cage up high is `spare` (it doesn't hold a gate shut) for the Jailbreak! sticker. Beating the Warden doesn't open the cages still shut (free them yourself).
 - **Champions take turns** (`allyCount: 4`) instead of 12 at once: fairer on older phones and in Wi-Fi updates, and everyone still gets a turn. With more players there are fewer at once (one fewer per extra player, at least 2): more people need less help, and the biggest Wi-Fi update on the beach stays under the 4.5 KB the tests allow.
 - **A sturdier last stand** (`tough: 1.25`) and a fourth group in waves 2 to 4: bots took about a minute; the final battle should feel like the biggest fight. The solo bot still wins every run.
 - **Left out of the Boss Rush:** the Warden and the last stand (12 bosses, as the menu's 2 rows of 6 show).
 - **The old ending** (3 panels after the lair) became the six-panel finale after the battle; someone who saw the old one sees the new story and the two new maps.
+- **A final review** (a fresh look at the code, 29 Nov 2026) found and fixed: Wi-Fi "Back to Lobby" after a win offered the next map in the list (so the lobby could offer a locked map, skipping the pens or the lair; after the lair it offered the secret map) and now offers the next map on the path; "Next Map" and the shop's PLAY now play a map's opening story first (the lair's story used to be skipped that way, and the True Smiles' and the horn's came after their maps); with 3-4 players the battle bar sits under their panels, and the score too (it covered player 4's panel on every map); a Wi-Fi friend dropping in as a champion who's fighting makes that champion swap out.
 - **Grin Isle on the world map** got bigger for its 6 stops. Map tips longer than the screen now go on two lines (Souvenir Street's already ran off the edges). A big hit's pause no longer carries over to the next screen (it could swallow a key press).
 
 ## Open questions for the owner

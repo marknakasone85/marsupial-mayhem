@@ -136,11 +136,18 @@
 
   // The Battle of Grin Beach (top middle): a tug of war, the marsupials (gold, from the left) pushing
   // back the reptiles (green). k: 0..1, how far the marsupials have pushed.
-  function battleBar(ctx, k, t, coop) {
-    const cx = coop ? W / 2 + 210 : W / 2, w = coop ? 250 : 340, y = coop ? 64 : 54, h = 10;
-    UI.panel(ctx, cx - w / 2 - 12, y - 31, w + 24, 46, 'rgba(43,25,61,0.82)');
-    UI.text(ctx, 'MARSUPIALS', cx - w / 2, y - 17, 12, '#ffd23f');
-    UI.text(ctx, 'REPTILES', cx + w / 2, y - 17, 12, '#9ef01a', 'right');
+  // many: 3-4 players, whose panels fill the top: one slim row under them, the names beside the bar
+  function battleBar(ctx, k, t, coop, many) {
+    const cx = many ? W / 2 : coop ? W / 2 + 210 : W / 2, w = many ? 220 : coop ? 250 : 340, y = many ? 124 : coop ? 64 : 54, h = 10;
+    if (many) {
+      UI.panel(ctx, cx - w / 2 - 104, y - 14, w + 208, 28, 'rgba(43,25,61,0.82)');
+      UI.text(ctx, 'MARSUPIALS', cx - w / 2 - 10, y, 12, '#ffd23f', 'right');
+      UI.text(ctx, 'REPTILES', cx + w / 2 + 10, y, 12, '#9ef01a');
+    } else {
+      UI.panel(ctx, cx - w / 2 - 12, y - 31, w + 24, 46, 'rgba(43,25,61,0.82)');
+      UI.text(ctx, 'MARSUPIALS', cx - w / 2, y - 17, 12, '#ffd23f');
+      UI.text(ctx, 'REPTILES', cx + w / 2, y - 17, 12, '#9ef01a', 'right');
+    }
     const x0 = cx - w / 2, m = x0 + w * MG.U.clamp(k, 0, 1);
     ctx.fillStyle = '#3f8f5a';
     ctx.beginPath(); ctx.roundRect(x0, y - h / 2, w, h, h / 2); ctx.fill();
@@ -165,14 +172,15 @@
         playerPanel(ctx, 0, 0, p, m.t, m.coop);
         ctx.restore();
       });
-      UI.outlineText(ctx, 'SCORE ' + m.score, W - 16, m.net ? 40 : 26, 20, '#ffd23f', 'right');
+      // (3-4 players' panels fill the top: the score goes just under them, at the right)
+      UI.outlineText(ctx, 'SCORE ' + m.score, W - 16, m.players.length > 2 ? 124 + (m.net ? 6 : 0) : m.net ? 40 : 26, 20, '#ffd23f', 'right');
       if (m.net) UI.netStrip(ctx, m.net);
       if (m.boss) {
         UI.outlineText(ctx, m.boss.name, W / 2 + (m.coop ? 140 : 0), 102, 18, '#ff4d6d', 'center');
         UI.bar(ctx, W / 2 - 170 + (m.coop ? 140 : 0), 114, 340, 14, m.boss.frac, '#ff4d6d');
       }
       if (m.rush) rushPanel(ctx, m.rush, m.coop);
-      else if (m.battle) battleBar(ctx, m.battle, m.t, m.coop);
+      else if (m.battle && !(m.players.length > 2 && m.boss)) battleBar(ctx, m.battle, m.t, m.coop, m.players.length > 2);
       else if (!m.boss && !m.coop) {
         // how far along the map
         const x0 = 330, w = 360, y = 60;
