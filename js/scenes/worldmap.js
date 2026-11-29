@@ -32,7 +32,11 @@
       if (P.isCleared('city-4') && !seen.plot5) return 'plot5';
       if (P.isCleared('city-4') && !seen.rift) return 'rift';
       if (P.isCleared('rift-3') && !seen.ghost) return 'ghost';
-      if (P.isCleared('grin-4') && !seen.ending) return 'ending';
+      // the bigger ending: the True Smiles after the lighthouse, the Emperor's horn after the lair,
+      // and the finale after the Battle of Grin Beach
+      if (P.isCleared('grin-3') && !seen.truesmiles) return 'truesmiles';
+      if (P.isCleared('grin-4') && !seen.horn) return 'horn';
+      if (P.isCleared('grin-beach') && !seen.finale) return 'finale';
       return null;
     },
     markSeen(id) { const seen = MG.Save.get('story', {}) || {}; seen[id] = 1; MG.Save.set('story', seen); },
@@ -153,7 +157,7 @@
     else if (c.who === 'quokka' && A.quokka) {
       const grin = c.grin !== undefined ? Math.max(0, Math.min(1, (t - c.grin) * 2)) : 0;
       const angry = !!c.angry || (c.angryAt !== undefined && t >= c.angryAt);
-      A.quokka(ctx, x, y, { t: tt, facing: f, scale: 1.4 * s, sponsor: !!c.sponsor, shirt: !!c.shirt, wave: !angry && !grin && !st.walking && !c.still, angry, hop: st.walking, grin, talk: says(c).some((sy) => t >= sy[0] && t < sy[0] + 1.2) });
+      A.quokka(ctx, x, y, { t: tt, facing: f, scale: 1.4 * s, sponsor: !!c.sponsor, shirt: !!c.shirt, trueSmile: !!c.trueSmile, wave: !angry && !grin && !st.walking && !c.still, angry, hop: st.walking, grin, talk: says(c).some((sy) => t >= sy[0] && t < sy[0] + 1.2) });
     }
     else if (c.who === 'platypus') A.platypus(ctx, x, y, 1.2 * s, t, { talk: Math.floor(t * 2) % 2 === 0 });
     else if (c.who === 'pest' && A[c.type]) A[c.type](ctx, x, y, Object.assign({ t: tt, facing: c.f || -1, scale: 1.5 * s }, c, { scale: 1.5 * s, facing: c.f || f || -1, moving: st.walking, charging: false }));
@@ -282,14 +286,25 @@
 
     // The order the arrow keys walk through the stops: each map right after the one that opens it,
     // so a branch added later (the Top End after the Rainforest) is next to where its path starts.
+    // A map opened by one appended later (the lair, opened by the Quokka Pens) waits until its opener is placed.
     static walkOrder() {
-      const order = [];
+      const order = [], waiting = Object.create(null);
+      const openerOf = (L, i) => (i === 0 ? null : L.after || MG.LEVELS[i - 1].id);
+      const place = (L, i) => {
+        const opener = openerOf(L, i), at = opener ? order.indexOf(opener) : -1;
+        if (at >= 0 && at < order.length - 1) order.splice(at + 1, 0, L.id); else order.push(L.id);
+        for (const [M, j] of waiting[L.id] || []) place(M, j);
+        delete waiting[L.id];
+      };
       for (let i = 0; i < MG.LEVELS.length; i++) {
         const L = MG.LEVELS[i];
         if (!has(MG.MAP_STOPS, L.id)) continue;
-        const opener = i === 0 ? null : L.after || MG.LEVELS[i - 1].id;
-        const at = opener ? order.indexOf(opener) : -1;
-        if (at >= 0 && at < order.length - 1) order.splice(at + 1, 0, L.id); else order.push(L.id);
+        const opener = openerOf(L, i);
+        if (opener && order.indexOf(opener) < 0 && MG.LEVELS.some((M, j) => j > i && M.id === opener && has(MG.MAP_STOPS, M.id))) {
+          (waiting[opener] = waiting[opener] || []).push([L, i]);
+          continue;
+        }
+        place(L, i);
       }
       return order;
     }

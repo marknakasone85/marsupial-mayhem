@@ -134,6 +134,25 @@
     UI.text(ctx, 'TIME ' + MG.BossRush.fmt(r.time), cx + w / 2 - 14, y, 15, '#ffffff', 'right');
   }
 
+  // The Battle of Grin Beach (top middle): a tug of war, the marsupials (gold, from the left) pushing
+  // back the reptiles (green). k: 0..1, how far the marsupials have pushed.
+  function battleBar(ctx, k, t, coop) {
+    const cx = coop ? W / 2 + 210 : W / 2, w = coop ? 250 : 340, y = coop ? 64 : 54, h = 10;
+    UI.panel(ctx, cx - w / 2 - 12, y - 31, w + 24, 46, 'rgba(43,25,61,0.82)');
+    UI.text(ctx, 'MARSUPIALS', cx - w / 2, y - 17, 12, '#ffd23f');
+    UI.text(ctx, 'REPTILES', cx + w / 2, y - 17, 12, '#9ef01a', 'right');
+    const x0 = cx - w / 2, m = x0 + w * MG.U.clamp(k, 0, 1);
+    ctx.fillStyle = '#3f8f5a';
+    ctx.beginPath(); ctx.roundRect(x0, y - h / 2, w, h, h / 2); ctx.fill();
+    ctx.fillStyle = '#f0a53a';
+    ctx.beginPath(); ctx.roundRect(x0, y - h / 2, Math.max(h, m - x0), h, h / 2); ctx.fill();
+    ctx.strokeStyle = '#2b193d'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.roundRect(x0, y - h / 2, w, h, h / 2); ctx.stroke();
+    // where the two sides meet: a little clash star
+    ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#2b193d'; ctx.lineWidth = 2;
+    MG.FX.star(ctx, m, y, 10 + Math.sin(t * 14) * 1.5); ctx.stroke();
+  }
+
   MG.CampaignHUD = {
     draw(ctx, m) {
       if (m.practice) practiceBoard(ctx, m.practice, m.t);
@@ -153,6 +172,7 @@
         UI.bar(ctx, W / 2 - 170 + (m.coop ? 140 : 0), 114, 340, 14, m.boss.frac, '#ff4d6d');
       }
       if (m.rush) rushPanel(ctx, m.rush, m.coop);
+      else if (m.battle) battleBar(ctx, m.battle, m.t, m.coop);
       else if (!m.boss && !m.coop) {
         // how far along the map
         const x0 = 330, w = 360, y = 60;
@@ -184,7 +204,16 @@
         UI.outlineText(ctx, o.L.world, W / 2, 210, 26, '#ffd23f', 'center');
         UI.outlineText(ctx, o.L.name, W / 2, 252, 46, '#ffffff', 'center');
         const tip = MG.Touch.enabled && o.L.tipTouch ? o.L.tipTouch : o.L.tip;
-        if (tip) UI.outlineText(ctx, UI.fillKeys(tip), W / 2, 298, 17, '#9bf6ff', 'center');
+        if (tip) {
+          // a long tip goes on two lines (split at the space nearest the middle) so it never runs off the screen
+          const text = UI.fillKeys(tip);
+          ctx.font = `bold 17px ${UI.FONT}`;
+          const mid = text.length / 2, cut = [...text].reduce((b, ch, i) => (ch === ' ' && Math.abs(i - mid) < Math.abs(b - mid) ? i : b), -1);
+          if (ctx.measureText(text).width > W - 60 && cut > 0) {
+            UI.outlineText(ctx, text.slice(0, cut), W / 2, 292, 17, '#9bf6ff', 'center');
+            UI.outlineText(ctx, text.slice(cut + 1), W / 2, 314, 17, '#9bf6ff', 'center');
+          } else UI.outlineText(ctx, text, W / 2, 298, 17, '#9bf6ff', 'center');
+        }
         ctx.globalAlpha = 1;
       } else if (o.state === 'paused') {
         UI.fade(ctx, 0.55);

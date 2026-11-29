@@ -574,8 +574,8 @@ MG.LEVELS = [
     npcs: [],
   },
   {
-    id: 'grin-4', world: 'GRIN ISLE', name: 'THE REPTILIANS\' LAIR', theme: 'lair', music: 'lair', storyBefore: 'lair',
-    tip: 'The final battle! Every good marsupial is with you. The Croc Emperor\'s death roll crosses the whole arena: jump it!',
+    id: 'grin-4', world: 'GRIN ISLE', name: 'THE REPTILIANS\' LAIR', theme: 'lair', music: 'lair', storyBefore: 'lair', after: 'grin-pens',
+    tip: 'Into the lair! Every good marsupial is with you. The Croc Emperor\'s death roll crosses the whole arena: jump it!',
     length: 5400,
     platforms: [{ x: 1000, y: 352, w: 180 }, { x: 2400, y: 352, w: 170 }, { x: 2630, y: 262, w: 150 }, { x: 3400, y: 352, w: 170 }],
     grass: [],
@@ -589,7 +589,8 @@ MG.LEVELS = [
     crates: [{ x: 600, loot: 'grenades' }, { x: 2200, loot: 'armor' }, { x: 3850, loot: 'heart' }, { x: 4000, loot: 'grenades' }],
     pickups: [{ type: 'w:dropbear', x: 2700, y: 262 }],
     gates: [{ x: 2050 }, { x: 3700 }],
-    boss: { type: 'crocEmperor', x: 4800 },
+    // (beaten here, he crawls off to call every reptile in Marsupial World: the Battle of Grin Beach)
+    boss: { type: 'crocEmperor', x: 4800, defeatText: 'THE CROC EMPEROR CRAWLS OFF... TO SOUND HIS HORN!' },
     decor: [
       { type: 'stalagmite', x: 400, h: 140 }, { type: 'crystal', x: 800 }, { type: 'eggs', x: 1900 }, { type: 'stalagmite', x: 2300, h: 180 },
       { type: 'crystal', x: 3000 }, { type: 'stalagmite', x: 3600, h: 160 }, { type: 'throne', x: 5100 }, { type: 'crystal', x: 4400 },
@@ -656,5 +657,68 @@ MG.LEVELS = [
       { x: 2740, y: 244, v: 5 }, { x: 3350, y: 330 }, { x: 3390, y: 330 }, { x: 4100, y: 340 },
     ],
     npcs: [{ kind: 'croc', x: 1060 }, { kind: 'croc', x: 2640 }, { kind: 'quokka', x: 3500, gives: 'supply', line: 'Salties? Nah, they never bother us quokkas! Here, take this, champs!' }],
+  },
+  // ======================================================== THE BIGGER ENDING (29 Nov 2026, the owner's idea)
+  // Grin Isle's path is now: the lighthouse, the Quokka Pens, the lair, the Battle of Grin Beach.
+  // Map 28: free the True Smiles (the loyal quokkas) from their cages. A cage counts for the gates like
+  // a pest; spare: true leaves one out of that (the one hidden up high, for the Jailbreak! sticker).
+  {
+    id: 'grin-pens', world: 'GRIN ISLE', name: 'THE QUOKKA PENS', theme: 'grinisle', music: 'grinisle', after: 'grin-3',
+    tip: 'Break the cages to free the True Smiles! Their real smiles beat the Hypnotic Grin. (One is hidden up high...)',
+    length: 5300,
+    platforms: [{ x: 1000, y: 352, w: 180 }, { x: 2440, y: 352, w: 170 }, { x: 2650, y: 262, w: 150 }, { x: 3350, y: 362, w: 170 }],
+    grass: [{ x: 1600, w: 240 }, { x: 2950, w: 240 }],
+    allies: ['paddles', 'stripes'],
+    enemies: [
+      { type: 'quokkaMinion', x: 650 }, { type: 'cage', x: 850 }, { type: 'perentie', x: 1150 }, { type: 'frilledLizard', x: 1350 }, { type: 'cage', x: 1500 },
+      { type: 'quokkaMinion', x: 1650 }, { type: 'deathAdder', x: 1720 },
+      { type: 'taipan', x: 2100 }, { type: 'cage', x: 2250 }, { type: 'quokkaMinion', x: 2420 }, { type: 'cage', x: 2725, y: 262, spare: true }, { type: 'thornyDevil', x: 2820 },
+      { type: 'perentie', x: 3000 }, { type: 'deathAdder', x: 3080 }, { type: 'cage', x: 3250 }, { type: 'frilledLizard', x: 3420 }, { type: 'quokkaMinion', x: 3500 },
+      { type: 'thornyDevil', x: 3800 }, { type: 'cage', x: 3950 },
+    ],
+    crates: [{ x: 600, loot: 'grenades', label: 'GRIN ISLE' }, { x: 2050, loot: 'heart' }, { x: 3720, loot: 'armor', label: 'GRIN ISLE' }],
+    pickups: [],
+    gates: [{ x: 1900 }, { x: 3600 }],
+    boss: { type: 'warden', x: 4650, rush: false },
+    decor: [
+      { type: 'penFence', x: 470, w: 260 }, { type: 'penSign', x: 760, text: 'NO REAL SMILES!' }, { type: 'eggs', x: 1250 }, { type: 'penFence', x: 2150, w: 300 },
+      { type: 'penSign', x: 2560, text: 'KEEP SMILING (OR ELSE)' }, { type: 'penFence', x: 3150, w: 260 }, { type: 'penSign', x: 4100, text: 'WARDEN\'S OFFICE' },
+      { type: 'eggs', x: 4420 }, { type: 'lighthouse', x: 5000, h: 300, evil: true },
+    ],
+    coins: [{ x: 1050, y: 330 }, { x: 1090, y: 330 }, { x: 2490, y: 330 }, { x: 2690, y: 238, v: 5 }, { x: 2760, y: 238, v: 5 }, { x: 3400, y: 340 }],
+    npcs: [],
+  },
+  // Map 29: the final battle. Waves of reptiles come running in (or out of the sea); each wave's gate
+  // opens once it's beaten. The battle bar at the top shows how far the marsupials have pushed. All 12
+  // champions take turns beside you (allyCount at once), with three True Smiles, a quoll and a
+  // tree-kangaroo. At the end: the Croc Emperor's last stand.
+  {
+    id: 'grin-beach', world: 'GRIN ISLE', name: 'THE BATTLE OF GRIN BEACH', theme: 'grinisle', music: 'boss', sky: 'sunset', after: 'grin-4', battle: true,
+    tip: 'The final battle! Beat each wave to push the reptiles back. Champions take turns beside you, and the True Smiles have your back.',
+    length: 7200,
+    platforms: [{ x: 1100, y: 352, w: 180 }, { x: 2500, y: 352, w: 170 }, { x: 3900, y: 352, w: 180 }, { x: 5300, y: 362, w: 170 }],
+    grass: [{ x: 2280, w: 260 }],
+    allies: ['boomer', 'stinker', 'tank', 'chompers', 'zip', 'stripes', 'earl', 'paddles', 'benny', 'drowsy', 'bins', 'deadfred'],
+    allyCount: 4,
+    waves: [
+      { x: 500, gate: 0, say: 'THE GOANNAS CHARGE!', groups: [['perentie', 'frilledLizard'], ['frilledLizard', 'thornyDevil', 'thornyDevil'], ['perentie', 'frilledLizard', 'frilledLizard']] },
+      { x: 2000, gate: 1, say: 'SNAKES ON THE BEACH!', groups: [['taipan', 'taipan'], ['taipan', 'frilledLizard', 'thornyDevil'], ['quokkaMinion', 'quokkaMinion', 'taipan'], ['taipan', 'frilledLizard', 'quokkaMinion']] },
+      { x: 3500, gate: 2, say: 'THE SALTIES COME ASHORE!', from: 'sea', groups: [['crocLand'], ['crocLand', 'frilledLizard'], ['crocLand', 'perentie'], ['crocLand', 'crocLand']] },
+      { x: 5000, gate: 3, say: 'EVERY REPTILE AT ONCE!', groups: [['perentie', 'taipan', 'thornyDevil'], ['crocLand', 'frilledLizard', 'quokkaMinion'], ['perentie', 'frilledLizard', 'taipan', 'thornyDevil'], ['crocLand', 'perentie', 'quokkaMinion', 'frilledLizard']] },
+    ],
+    enemies: [
+      { type: 'deathAdder', x: 2400 }, { type: 'laceMonitor', x: 2700, y: 220 }, { type: 'laceMonitor', x: 4200, y: 230 }, { type: 'quokkaMinion', x: 4400 },
+    ],
+    crates: [{ x: 900, loot: 'grenades', label: 'GRIN ISLE' }, { x: 2200, loot: 'heart' }, { x: 3700, loot: 'armor', label: 'GRIN ISLE' }, { x: 5200, loot: 'grenades' }, { x: 6100, loot: 'heart' }],
+    pickups: [{ type: 'w:dropbear', x: 3990, y: 352 }],
+    gates: [{ x: 1750 }, { x: 3250 }, { x: 4750 }, { x: 5950 }],
+    boss: { type: 'crocEmperor', x: 6600, name: 'THE CROC EMPEROR\'S LAST STAND', defeatText: 'THE CROC EMPEROR IS OFF TO SUNBAKE... FOREVER!', rush: false, tough: 1.25 },
+    decor: [
+      { type: 'warFlag', x: 280, side: 'marsupial', h: 220 }, { type: 'partyBanner', x: 760 }, { type: 'selfieBoard', x: 1450 }, { type: 'tree', x: 2700 },
+      { type: 'warFlag', x: 3050, side: 'reptile' }, { type: 'tree', x: 4200 }, { type: 'souvenirShop', x: 4500, w: 220 }, { type: 'warFlag', x: 5650, side: 'reptile', h: 230 },
+      { type: 'eggs', x: 6300 }, { type: 'lighthouse', x: 6850, h: 340, evil: true },
+    ],
+    coins: [{ x: 1150, y: 330 }, { x: 1190, y: 330 }, { x: 2550, y: 330 }, { x: 3950, y: 330 }, { x: 5350, y: 340 }, { x: 5390, y: 340 }],
+    npcs: [{ kind: 'truesmile', x: 60 }, { kind: 'truesmile', x: 30 }, { kind: 'truesmile', x: 5 }, { kind: 'quoll', x: 100 }, { kind: 'treeKangaroo', x: 4280, y: 268 }],
   },
 ];

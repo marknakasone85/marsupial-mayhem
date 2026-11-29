@@ -6,8 +6,8 @@
   const DECOR = ['sign', 'mound', 'tree', 'vines', 'waterfall', 'cane', 'mangrove', 'shed', 'redrock', 'snakeSkin', 'footprints', 'quokkaGoanna',
     'snowgum', 'hut', 'cliff', 'buttongrass', 'building', 'bin', 'streetlight', 'laneway', 'billboard', 'fern', 'volcano', 'riftCrack',
     'souvenirShop', 'selfieBoard', 'lighthouse', 'plushies', 'partyBanner', 'stalagmite', 'crystal', 'throne', 'eggs', 'stonewall', 'cottage', 'sheep',
-    'termiteMound', 'pandanus', 'bigMangrove', 'crocSign', 'wharf', 'boatWreck'];
-  const NPCS = ['quokka', 'emus', 'cassowary', 'croc', 'treeKangaroo', 'quoll', 'pygmyPossum', 'wallaby', 'sloth'];
+    'termiteMound', 'pandanus', 'bigMangrove', 'crocSign', 'wharf', 'boatWreck', 'penFence', 'penSign', 'warFlag', 'conch'];
+  const NPCS = ['quokka', 'emus', 'cassowary', 'croc', 'treeKangaroo', 'quoll', 'pygmyPossum', 'wallaby', 'sloth', 'truesmile'];
   const LOOT = ['grenades', 'heart', 'armor', 'gumnuts', 'gatling', 'none'];
   const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
   const lists = ['platforms', 'grass', 'enemies', 'crates', 'pickups', 'gates', 'decor', 'coins', 'npcs', 'water'];

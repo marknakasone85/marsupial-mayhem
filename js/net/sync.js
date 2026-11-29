@@ -113,6 +113,7 @@
         t: 'snap', n: ++this.seq, gid: scene.gid, lv: scene.levelIndex, st: scene.state, stT: r2(scene.stateT), tm: r2(scene.t),
         cam: r1(scene.camX), sc: scene.score, hb: scene.hpBonus || 0, nb: scene.newBest ? 1 : 0, jg: scene.joeyGrew && scene.joeyGrew.length ? scene.joeyGrew : 0,
         bo: scene.boss ? [Math.max(0, Math.round(scene.boss.hp)), scene.boss.maxHp, scene.bossAwake ? 1 : 0, scene.boss.alive ? 1 : 0] : 0,
+        ba: scene.L.battle && scene.battleK ? r2(scene.battleK()) : 0, // the Battle of Grin Beach's tug of war
         pl: scene.slots.map((sl) => {
           const f = sl.f;
           return compact(Object.assign(f.renderState(), {

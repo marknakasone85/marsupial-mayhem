@@ -29,8 +29,8 @@ var problems = [];
 var DECOR = ['mound', 'sign', 'tree', 'vines', 'waterfall', 'cane', 'mangrove', 'shed', 'redrock', 'snakeSkin', 'footprints', 'quokkaGoanna',
   'snowgum', 'hut', 'cliff', 'buttongrass', 'building', 'bin', 'streetlight', 'laneway', 'billboard', 'fern', 'volcano', 'riftCrack',
   'souvenirShop', 'selfieBoard', 'lighthouse', 'plushies', 'partyBanner', 'stalagmite', 'crystal', 'throne', 'eggs', 'stonewall', 'cottage', 'sheep',
-  'termiteMound', 'pandanus', 'bigMangrove', 'crocSign', 'wharf', 'boatWreck'];
-var NPCS = ['emus', 'cassowary', 'croc', 'quokka', 'treeKangaroo', 'quoll', 'pygmyPossum', 'wallaby', 'sloth'];
+  'termiteMound', 'pandanus', 'bigMangrove', 'crocSign', 'wharf', 'boatWreck', 'penFence', 'penSign', 'warFlag'];
+var NPCS = ['emus', 'cassowary', 'croc', 'quokka', 'treeKangaroo', 'quoll', 'pygmyPossum', 'wallaby', 'sloth', 'truesmile'];
 MG.LEVELS.forEach(function (L) {
   if (L.boss && L.length < L.boss.x + 580) problems.push(L.id + ' too short for its boss');
   (L.enemies || []).forEach(function (e) { if (!MG.ENEMY_TYPES[e.type]) problems.push(L.id + ' pest ' + e.type); });

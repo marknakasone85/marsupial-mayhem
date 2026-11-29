@@ -16,6 +16,9 @@ The owner's idea: **the quokkas live on an island, look happy, but are evil.** T
   2. Summons every pest boss back for a moment.
   3. Drops the smile, and it's furious. That's the punchline.
 
+- **The True Smiles (29 Nov 2026):** not every quokka took the deal. The loyal ones (crowns of golden wattle) refused, so the Grand Grinner locked them in the reptiles' pens on the cliffs, guarded by **the Warden** (a huge perentie jailer with a cap and a ring of keys). Freed, they fight the Hypnotic Grin with real smiles, and in the finale they lead the other quokkas home. Fact used: quokkas are a vulnerable species (IUCN Red List).
+- **The final battle (29 Nov 2026):** beaten in his lair, the Croc Emperor blows a great shell horn and every reptile in Marsupial World comes to Grin Beach; every marsupial comes too. His last stand ends the battle.
+
 Keep it creepy-cute, not scary. Quokkas are real, threatened animals, so the ending should have a light, forgiving note: for example, they're banned from the tournament but allowed back next year if they behave.
 
 ## The reptilians (the quokkas' dark allies)

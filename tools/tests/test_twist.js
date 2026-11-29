@@ -155,10 +155,14 @@ map.choose(); frames(2);
 check(scene() instanceof MG.StoryScene && scene().id === 'betrayal', 'the victory party... the betrayal story plays first');
 for (var pg = 0; pg < 20 && scene() instanceof MG.StoryScene; pg++) { frames(25); press('Space', 2); } // (a press finishes a cutscene's animation first)
 check(sceneName() === 'Campaign' && scene().L.id === 'grin-1', '...then the map starts');
-MG.Progress.clear('grin-4');
-check(MG.Story.pending() === 'ending', 'beating the Croc Emperor brings the ending');
+MG.Progress.clear('grin-3');
+check(MG.Story.pending() === 'truesmiles', 'beating the Grand Grinner brings the True Smiles\' call for help');
+MG.Story.markSeen('truesmiles'); MG.Progress.clear('grin-pens'); MG.Progress.clear('grin-4');
+check(MG.Story.pending() === 'horn', 'beating the Croc Emperor in his lair brings his horn (the battle to come)');
+MG.Story.markSeen('horn'); MG.Progress.clear('grin-beach');
+check(MG.Story.pending() === 'finale', '...and winning the Battle of Grin Beach brings the finale');
 var sErr = null;
-['tasmania', 'quoll', 'city', 'rift', 'ghost', 'betrayal', 'lair', 'isleofman', 'ending'].forEach(function (id) { (MG.STORY[id] || [null]).forEach(function (pp, k) { try { if (!pp) throw new Error('missing'); MG.Story.drawPanel(MG.Engine.ctx, id, k, 1); } catch (e) { if (!sErr) sErr = id + ': ' + e; } }); });
+['tasmania', 'quoll', 'city', 'rift', 'ghost', 'betrayal', 'lair', 'isleofman', 'truesmiles', 'horn', 'finale'].forEach(function (id) { (MG.STORY[id] || [null]).forEach(function (pp, k) { try { if (!pp) throw new Error('missing'); MG.Story.drawPanel(MG.Engine.ctx, id, k, 1); } catch (e) { if (!sErr) sErr = id + ': ' + e; } }); });
 check(!sErr, 'every new story panel draws' + (sErr ? ' ' + sErr : ''));
 
 // ---- the villains' side: "meanwhile" cutscenes after each world

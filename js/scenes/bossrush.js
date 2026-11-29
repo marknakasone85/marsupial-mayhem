@@ -18,7 +18,8 @@
     all() {
       const list = [];
       MG.LEVELS.forEach((L, i) => {
-        if (L.boss && MG.ENEMY_TYPES[L.boss.type]) list.push({ i, id: L.id, type: L.boss.type, name: MG.ENEMY_TYPES[L.boss.type].name });
+        // (rush: false leaves a boss out: the Quokka Pens' Warden, and the Croc Emperor's last stand, who's in already)
+        if (L.boss && MG.ENEMY_TYPES[L.boss.type] && L.boss.rush !== false) list.push({ i, id: L.id, type: L.boss.type, name: MG.ENEMY_TYPES[L.boss.type].name });
       });
       return list.sort((a, b) => MG.ENEMY_TYPES[a.type].hp - MG.ENEMY_TYPES[b.type].hp || a.i - b.i);
     },

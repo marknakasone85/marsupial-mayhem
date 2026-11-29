@@ -221,7 +221,8 @@
       MG.CampaignHUD.draw(ctx, {
         t: this.t, coop: s.pl.length > 1, score: s.sc, mapName: this.L.name, progress: leadX / this.goalX,
         net: MG.Net.hudInfo(),
-        boss: s.bo && s.bo[2] && s.bo[3] && this.L.boss ? { name: MG.ENEMY_TYPES[this.L.boss.type].name, frac: s.bo[0] / s.bo[1] } : null,
+        boss: s.bo && s.bo[2] && s.bo[3] && this.L.boss ? { name: this.L.boss.name || MG.ENEMY_TYPES[this.L.boss.type].name, frac: s.bo[0] / s.bo[1] } : null,
+        battle: s.ba || 0,
         gateLeft: g && g.x - leadX < 260 ? g.left : 0,
         players: s.pl.map((p) => {
           const def = MG.charById(p.cid);

@@ -95,6 +95,7 @@ window.MG = window.MG || {};
       if (this.scene && this.scene.exit) this.scene.exit();
       this.scene = scene;
       this.slowT = 0;
+      this.hitstop = 0; // (a big hit's pause doesn't carry over to the next screen and swallow a key press)
       if (scene.enter) scene.enter();
     },
 

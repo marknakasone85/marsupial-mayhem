@@ -16,8 +16,8 @@ var duo = [{ id: 0, cid: 'boomer', local: 'P1' }, { id: 1, cid: 'tank', local: '
 reset();
 // ---- the bosses
 var all = R.all();
-var bossMaps = MG.LEVELS.filter(function (L) { return L.boss; });
-check(all.length === bossMaps.length && all.length === 12, 'all 12 bosses are in the rush (every map with a boss)');
+var bossMaps = MG.LEVELS.filter(function (L) { return L.boss && L.boss.rush !== false; });
+check(all.length === bossMaps.length && all.length === 12 && all.every(function (b) { return b.id !== 'grin-pens' && b.id !== 'grin-beach'; }), 'all 12 bosses are in the rush (every map with a boss; the Warden and the Croc Emperor\'s last stand are left out)');
 check(all.every(function (b, i) { return !i || MG.ENEMY_TYPES[all[i - 1].type].hp <= MG.ENEMY_TYPES[b.type].hp; }) && all[0].type === 'bigBuck' && all[all.length - 1].type === 'crocEmperor',
   'weakest to toughest: Big Buck first, the Croc Emperor last');
 check(R.beaten().length === 0, 'none beaten on a new computer');

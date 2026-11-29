@@ -35,6 +35,10 @@
     { id: 'legend', name: 'Legend Slayer', how: 'Beat the LEGEND CPU in a Tournament Duel.', icon: { art: 'crown' } },
     { id: 'ghost', name: 'Ghostly Friend', how: 'Unlock a secret marsupial in a strange place.', hidden: true, icon: { cid: 'ghost' } },
     { id: 'cuscus', name: 'Long-Lost Cousin', how: 'Unlock the other secret marsupial.', hidden: true, icon: { cid: 'cuscus' } },
+    // the bigger ending (29 Nov 2026)
+    { id: 'jailbreak', name: 'Jailbreak!', how: 'Free every True Smile in the Quokka Pens, even the one hidden up high.', hidden: true, icon: { art: 'cage' } },
+    { id: 'grinbeach', name: 'Battle of Grin Beach', how: 'Win the final battle.', hidden: true, icon: { art: 'flags' } },
+    { id: 'laststand', name: 'Last Stand', how: 'Beat the Croc Emperor\'s last stand without getting knocked out.', hidden: true, icon: { art: 'emperor' } },
   ];
   const byId = Object.create(null);
   for (const s of LIST) byId[s.id] = s;
@@ -80,6 +84,7 @@
       }
       if (MG.Unlocks.has('ghost')) add('ghost');
       if (MG.Unlocks.has('cuscus')) add('cuscus');
+      if (MG.Progress.isCleared('grin-beach')) add('grinbeach');
       const team = this.team();
       if (team >= 6) add('team6');
       if (team >= MG.CHARACTERS.length) add('team12');

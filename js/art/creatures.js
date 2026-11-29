@@ -480,11 +480,14 @@
   // Perentie, Australia's biggest lizard: about 155 px long, 45 px tall. Dark with rows of cream spots.
   // o.tailWhip 0..1, o.charging (scurrying, mouth open), o.crouch (rearing back to hiss), o.moving.
   const PERENTIE = { hide: '#4b3a2b', dark: '#33281e', belly: '#d9c28c', mark: '#f0d79a', head: '#57432f', tongue: '#d65a8a', pattern: 'spots' };
+  // o.warden: the Quokka Pens' jailer (a jailer's cap and a ring of keys, js/art/finale.js); o.tail: its
+  // tail sweep (the boss move's pose) cracks the tail like a whip
   A.perentie = function (ctx, x, y, o) {
     o = o || {};
     begin(ctx, x, y, o);
     ctx.scale(0.92, 0.92);
-    monitorSide(ctx, o, Object.assign({}, PERENTIE, o.colors || {}));
+    monitorSide(ctx, o.tail && !o.tailWhip ? Object.assign({}, o, { tailWhip: o.tail }) : o, Object.assign({}, PERENTIE, o.colors || {}));
+    if (o.warden && A.wardenGear) A.wardenGear(ctx, o);
     ctx.restore();
   };
 

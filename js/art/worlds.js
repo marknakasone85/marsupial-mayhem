@@ -1552,7 +1552,8 @@
   // Quokka, about 50 px tall: round, brown, rounded ears, short tail and a HUGE friendly smile.
   // o: { wave, hop, frozen, sponsor (sash and medal), shirt (teal SMILE SQUAD vest), talk,
   //      grin (0..1: the Hypnotic Grin: spiral eyes, an impossibly wide sparkly smile, rings radiating out),
-  //      evil (the revealed army: narrowed eyes, a sharp-toothed grin, a dark sash), angry (the smile dropped) }
+  //      evil (the revealed army: narrowed eyes, a sharp-toothed grin, a dark sash), angry (the smile dropped),
+  //      trueSmile (a loyal quokka: a crown of golden wattle) }
   const QK = { fur: '#8f7558', dark: '#6b5640', belly: '#c9b394', face: '#a68a6a', ear: '#d9a08a' };
   A.quokka = function (ctx, x, y, o) {
     o = o || {};
@@ -1745,6 +1746,8 @@
       ctx.strokeStyle = LINE; ctx.lineWidth = 1.2;
       ctx.beginPath(); ctx.moveTo(hx - 2.2, hy + 1.2); ctx.lineTo(hx - 1, hy + 2.5); ctx.moveTo(hx + 12.2, hy + 0.8); ctx.lineTo(hx + 11, hy + 2); ctx.stroke();
     }
+    // a True Smile (a loyal quokka): a crown of golden wattle (js/art/finale.js)
+    if (o.trueSmile && A.wattleCrown) A.wattleCrown(ctx, hx, hy, o);
     ctx.restore();
     ctx.restore();
   };
@@ -2195,9 +2198,11 @@
     const sun = 0.5 + 0.5 * Math.sin(t * 2);
     ctx.strokeStyle = 'rgba(255,230,120,' + (0.35 + sun * 0.3).toFixed(3) + ')'; ctx.lineWidth = 3;
     ctx.beginPath();
-    for (let i = 0; i < 10; i++) { const a = (i / 10) * TAU + t * 0.2; ctx.moveTo(90 + Math.cos(a) * 54, 306 + Math.sin(a) * 44); ctx.lineTo(90 + Math.cos(a) * 64, 306 + Math.sin(a) * 52); }
+    // (made bigger on 29 Nov 2026 for its six stops: the Quokka Pens and Grin Beach joined)
+    for (let i = 0; i < 12; i++) { const a = (i / 12) * TAU + t * 0.2; ctx.moveTo(92 + Math.cos(a) * 80, 318 + Math.sin(a) * 64); ctx.lineTo(92 + Math.cos(a) * 90, 318 + Math.sin(a) * 72); }
     ctx.stroke();
-    island(ctx, 90, 314, 50, 34, 71, '#8fd06a');
+    island(ctx, 92, 320, 72, 56, 71, '#8fd06a');
+    ctx.save(); ctx.translate(2, 12); // the smiling hill, in the middle of the stops
     A.oval(ctx, 88, 306, 24, 18, 0, '#b8e070', '#2b193d', 2);
     A.oval(ctx, 80, 300, 2.4, 3, 0, '#2b193d'); A.oval(ctx, 96, 300, 2.4, 3, 0, '#2b193d');
     A.oval(ctx, 81, 299, 0.8, 0.8, 0, '#ffffff'); A.oval(ctx, 97, 299, 0.8, 0.8, 0, '#ffffff');
@@ -2206,7 +2211,9 @@
     ctx.beginPath(); ctx.moveTo(76, 306); ctx.quadraticCurveTo(88, 324, 100, 306); ctx.quadraticCurveTo(88, 312, 76, 306); ctx.closePath(); ctx.fill(); ctx.stroke();
     ctx.lineWidth = 0.8;
     ctx.beginPath(); for (const tx of [82, 88, 94]) { ctx.moveTo(tx, 308 + (tx === 88 ? 1.5 : 0.5)); ctx.lineTo(tx, 313 + (tx === 88 ? 2 : 0)); } ctx.stroke();
-    // lighthouse with a sweeping beam
+    ctx.restore();
+    // lighthouse with a sweeping beam (at the top of the island, by the lighthouse's stop)
+    ctx.save(); ctx.translate(-36, -24);
     const beam = t * 1.2;
     ctx.fillStyle = 'rgba(255,240,150,0.35)';
     ctx.beginPath(); ctx.moveTo(124, 286); ctx.lineTo(124 + Math.cos(beam - 0.15) * 60, 286 + Math.sin(beam - 0.15) * 30); ctx.lineTo(124 + Math.cos(beam + 0.15) * 60, 286 + Math.sin(beam + 0.15) * 30); ctx.closePath(); ctx.fill();
@@ -2215,10 +2222,13 @@
     ctx.fillStyle = '#e63946'; ctx.fillRect(120.6, 300, 6.8, 3); ctx.fillRect(121.2, 294, 5.6, 3);
     A.oval(ctx, 124, 286, 3, 3, 0, '#ffd23f', '#2b193d', 1.2);
     ctx.fillStyle = '#e63946'; ctx.beginPath(); ctx.moveTo(120.5, 284); ctx.lineTo(124, 279); ctx.lineTo(127.5, 284); ctx.closePath(); ctx.fill(); ctx.stroke();
-    // palm tree
+    ctx.restore();
+    // palm tree (by the beach)
+    ctx.save(); ctx.translate(92, 42);
     ctx.strokeStyle = '#8a5a2b'; ctx.lineWidth = 2.5;
     ctx.beginPath(); ctx.moveTo(58, 322); ctx.quadraticCurveTo(54, 308, 58, 296); ctx.stroke();
     for (const a of [-2.6, -1.9, -1.2, -0.5, 0.2]) A.oval(ctx, 58 + Math.cos(a) * 7, 296 + Math.sin(a) * 4, 8, 2.4, a, '#3f9a4a');
+    ctx.restore();
     // a little sailboat and a compass
     const bob = Math.sin(t * 2) * 1.5;
     ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#2b193d'; ctx.lineWidth = 1.3;
@@ -2239,7 +2249,7 @@
     label(ctx, 'TASMANIA', 690, 528);
     label(ctx, 'TIME RIFT', 330, 146);
     label(ctx, 'TOP END', 390, 126);
-    label(ctx, 'GRIN ISLE', 90, 362);
+    label(ctx, 'GRIN ISLE', 92, 400);
     // the bonus Isle of Man: a little green island with a hill, a stone wall, a cottage and sheep
     if (o && o.isleOfMan) {
       island(ctx, 150, 96, 30, 18, 91, '#7cc464');

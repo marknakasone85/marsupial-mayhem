@@ -7,6 +7,8 @@
   const W = MG.W;
   const RESPAWN_TIME = 5;
   const SNAP_RATE = 1 / 30;   // Wi-Fi updates per second sent to friends
+  const WAVE_GAP = 7;          // the Battle of Grin Beach: seconds before a wave's next group comes anyway
+  const LAST_STAND = 12;       // ...and the last stand counts as this many reptiles on the battle bar
 
   MG.CampaignScene = class {
     // opts: { level, charId }                          one player
@@ -46,7 +48,7 @@
       players.forEach((pl, i) => this.addSlot(pl, 140 + i * 50));
 
       this.gates = (this.L.gates || []).map((g) => ({ x: g.x, opened: false, lift: 0 })).sort((a, b) => a.x - b.x);
-      this.enemies = this.L.enemies.map((e) => this.addEnemy(e.type, e.x, e.y));
+      this.enemies = this.L.enemies.map((e) => { const en = this.addEnemy(e.type, e.x, e.y); if (e.spare) en.spare = true; return en; });
       this.crates = (this.L.crates || []).map((c) => new MG.Crate(c.x, c.loot, c.label));
       this.pickups = (this.L.pickups || []).map((p) => new MG.Pickup(p.type, p.x, p.y !== undefined ? p.y : this.groundY));
       this.projectiles = [];
@@ -55,6 +57,9 @@
       this.boss = null;
       if (this.L.boss) {
         this.boss = this.addEnemy(this.L.boss.type, this.L.boss.x);
+        // a map can give its boss its own title and last words (the Croc Emperor's last stand)
+        if (this.L.boss.name) this.boss.title = this.L.boss.name;
+        if (this.L.boss.defeatText) this.boss.defeatText = this.L.boss.defeatText;
         this.enemies.push(this.boss);
         this.arenaX = this.L.boss.x - 380;
       }
@@ -62,8 +67,19 @@
       this.checkpoint = 0;
       this.placeHelpers();
       this.scaleForPlayers(players.length);
-      // CPU champions fighting beside the players (Grin Isle)
-      this.allies = (this.L.allies || []).map((cid, i) => this.makeAlly(cid, 80 + i * 40));
+      // CPU champions fighting beside the players (Grin Isle). With allyCount, they take turns: that
+      // many at once (fewer with more players), and fresh ones from the list come in (never anyone a player is using).
+      const allyIds = (this.L.allies || []).filter((cid) => !this.L.allyCount || !players.some((p) => p.cid === cid));
+      this.allyPool = this.L.allyCount ? allyIds : null;
+      // (more players need fewer helpers, and it keeps Wi-Fi updates small: one fewer per extra player, at least 2)
+      const atOnce = this.L.allyCount ? Math.max(2, this.L.allyCount - (players.length - 1)) : 0;
+      this.allyNext = this.allyPool ? Math.min(allyIds.length, atOnce) : 0;
+      this.allies = (this.allyPool ? allyIds.slice(0, this.allyNext) : allyIds).map((cid, i) => this.makeAlly(cid, 80 + i * 40));
+      // the Battle of Grin Beach: waves of reptiles, and how far the battle has gone (the battle bar)
+      this.waves = (this.L.waves || []).map((w, i) => ({ w, i, started: false, done: false, next: 0, t: 0 }));
+      this.battleTotal = this.L.battle ? this.L.enemies.length + (this.L.waves || []).reduce((n, w) => n + w.groups.reduce((m, g) => m + g.length, 0), 0) : 0;
+      this.beaten = 0;
+      this.freed = 0;
       // the practice corner (a new player's first map, started from the world map)
       this.practice = opts.practice && MG.Practice.wanted(this) ? new MG.Practice(this) : null;
     }
@@ -83,12 +99,10 @@
         if (f.state === 'ko') {
           f.reviveT += dt;
           if (f.reviveT > 6 && this.state === 'play') {
-            // back in the fight next to the team
-            const lead = this.leader();
-            const n = this.makeAlly(f.def.id, lead.x - 60);
-            n.y = lead.y - 80; n.vy = -300; n.onGround = false; n.invuln = 2;
-            this.allies[i] = n;
-            this.fx.text(n.x, n.y - 120, n.def.name + ' IS BACK!', '#9ef01a', 20);
+            // back in the fight next to the team (or, taking turns, a fresh champion comes in)
+            const fresh = this.allyPool ? this.nextAlly() : f.def.id;
+            const n = this.dropInAlly(i, fresh);
+            this.fx.text(n.x, n.y - 120, n.def.name + (fresh === f.def.id ? ' IS BACK!' : ' JOINS THE FIGHT!'), '#9ef01a', 20);
           }
           f.update(dt, {}, this);
           continue;
@@ -97,11 +111,104 @@
       }
     }
 
+    // The next champion waiting their turn (taking turns: allyCount).
+    nextAlly() {
+      const pool = this.allyPool;
+      for (let k = 0; k < pool.length; k++) {
+        const cid = pool[this.allyNext++ % pool.length];
+        if (!this.allies.some((a) => a.def.id === cid && a.state !== 'ko')) return cid;
+      }
+      return pool[0];
+    }
+    // A champion drops in next to the team in ally slot i.
+    dropInAlly(i, cid) {
+      const lead = this.leader();
+      const n = this.makeAlly(cid, lead.x - 60 - i * 20);
+      n.y = lead.y - 80; n.vy = -300; n.onGround = false; n.invuln = 2;
+      this.allies[i] = n;
+      return n;
+    }
+    // At each new wave the two most tired champions swap out for fresh ones, so everyone gets a turn.
+    freshLegs() {
+      if (!this.allyPool || this.allyPool.length <= this.allies.length) return;
+      const tired = this.allies.map((a, i) => [i, a.state === 'ko' ? -1 : a.hp / a.maxHp]).sort((a, b) => a[1] - b[1]).slice(0, 2);
+      const names = tired.map(([i]) => this.dropInAlly(i, this.nextAlly()).def.name);
+      const lead = this.leader();
+      this.fx.text(lead.x, 236, `FRESH LEGS! ${names.join(' AND ')} JOIN THE FIGHT!`, '#9ef01a', 20);
+    }
+
+    // The Battle of Grin Beach: when the lead player passes a wave's x it starts with a banner, and its
+    // groups of reptiles come running in from the right (or out of the sea) one after another: the next
+    // when the last is nearly beaten, or after WAVE_GAP seconds. Its gate stays shut until all are beaten.
+    updateWaves(dt) {
+      if (!this.waves.length || this.state !== 'play') return;
+      const lead = this.leader();
+      for (const wv of this.waves) {
+        if (wv.done) continue;
+        if (!wv.started) {
+          if (lead.x < wv.w.x) continue;
+          wv.started = true;
+          wv.t = WAVE_GAP;
+          this.fx.text(lead.x + 150, 168, wv.w.say, '#ff4d6d', 32);
+          this.fx.text(lead.x + 150, 206, `WAVE ${wv.i + 1} OF ${this.waves.length}`, '#ffd23f', 20);
+          MG.Audio.gong();
+          this.freshLegs();
+        }
+        wv.t += dt;
+        const left = this.enemies.filter((e) => e.alive && e.wave === wv).length;
+        if (wv.next < wv.w.groups.length) {
+          if (left <= 1 || wv.t > WAVE_GAP) { this.spawnWaveGroup(wv, wv.w.groups[wv.next]); wv.next++; wv.t = 0; }
+        } else if (left === 0) {
+          wv.done = true;
+          this.fx.text(lead.x + 60, 200, wv.i === this.waves.length - 1 ? 'THE LAST WAVE IS BEATEN!' : 'WAVE BEATEN! PUSH ON!', '#9ef01a', 28);
+        }
+      }
+    }
+    spawnWaveGroup(wv, group) {
+      const g = this.gates[wv.w.gate];
+      const edge = Math.min(this.camX + W + 50, (g ? g.x : this.L.length) - 60);
+      const sea = wv.w.from === 'sea';
+      group.forEach((type, j) => {
+        const x = Math.min(edge + j * 46, (g ? g.x : this.L.length) - 40 - j * 6);
+        const e = this.addEnemy(type, x);
+        e.wave = wv; e.aggro = true; e.facing = -1;
+        this.scaleOne(e);
+        this.enemies.push(e);
+        this.fx.burst(x, this.groundY - 10, sea ? '#9bf6ff' : '#e9c46a', 8, 220);
+      });
+      if (sea) MG.Audio.splash();
+    }
+    // A pest that turns up later gets the same toughness as the rest (players, difficulty).
+    scaleOne(e) {
+      const n = this.scaledFor || 1;
+      const k = (n <= 1 ? 1 : 1 + 0.35 * (n - 1)) * this.diff.hp;
+      e.maxHp = Math.round(MG.ENEMY_TYPES[e.type].hp * k);
+      e.hp = e.maxHp;
+    }
+    // How far the battle has gone: 0.3 (the reptiles hold the beach) to 1 (Grin Beach is ours).
+    battleK() {
+      if (!this.L.battle) return 0;
+      if (this.boss && !this.boss.alive) return 1; // the last stand is over: Grin Beach is ours
+      const done = Math.min(this.battleTotal, this.beaten);
+      const boss = this.boss ? (this.boss.alive ? 1 - this.boss.hp / this.boss.maxHp : 1) : 0;
+      return U.clamp(0.3 + 0.7 * (done + boss * LAST_STAND) / (this.battleTotal + LAST_STAND), 0, 1);
+    }
+
+    // A cage in the Quokka Pens bursts open: the True Smile inside joins the team.
+    freeQuokka(e) {
+      this.freed++;
+      const n = new MG.NPC({ kind: 'truesmile', x: e.x, freed: true });
+      n.facing = -1;
+      this.npcs.push(n);
+    }
+
     // More players = tougher pests, so co-op stays a challenge.
     scaleForPlayers(n) {
       for (const e of this.enemies) {
+        if (e.d.cage) continue; // (a cage is a cage)
         const base = MG.ENEMY_TYPES[e.type].hp;
-        const k = (n <= 1 ? 1 : e.isBoss ? 1 + 0.5 * (n - 1) : 1 + 0.35 * (n - 1)) * this.diff.hp;
+        const tough = e === this.boss && this.L.boss && this.L.boss.tough ? this.L.boss.tough : 1; // (the last stand: a sturdier Emperor)
+        const k = (n <= 1 ? 1 : e.isBoss ? 1 + 0.5 * (n - 1) : 1 + 0.35 * (n - 1)) * this.diff.hp * tough;
         const frac = e.hp / e.maxHp;
         e.maxHp = Math.round(base * k);
         e.hp = e.maxHp * frac;
@@ -314,17 +421,20 @@
     onEnemyKilled(e, hit) {
       this.score += e.d.score;
       this.dropCoins(e.x, e.y - e.d.h * 0.6, MG.coinsFor(e), hit);
+      if (e.d.cage) { this.freeQuokka(e); return; }
+      if (!e.isBoss && !e.echo) this.beaten++;
       // Chompers eats almost anything a pest leaves behind (bones included)
       if (!e.isBoss && this.fighters.some((f) => f.has('scavenger')) && Math.random() < 0.5) this.addPickup('scrap', e.x, this.groundY);
       if (e === this.boss) {
-        this.fx.text(e.x, e.y - 220, e.d.defeatText || `${e.d.name} DEFEATED!`, '#ffd23f', 36);
+        this.fx.text(e.x, e.y - 220, e.defeatText || e.d.defeatText || `${e.d.name} DEFEATED!`, '#ffd23f', 36);
+        if (this.L.battle) this.fx.text(e.x, e.y - 176, 'GRIN BEACH IS OURS!', '#9ef01a', 30);
         this.fx.shake(20);
         this.fx.finisher(e.x, e.y - e.d.h * 0.5, true);
         MG.Engine.slowmo(1.5, 0.25);
         MG.Audio.finisher();
         MG.Audio.win();
         // the rest of the warren scatters
-        for (const r of this.enemies) if (r.alive && r !== e) r.takeHit({ dmg: 999, kbx: 400, kby: -500, big: true, dir: r.x > e.x ? 1 : -1 }, this);
+        for (const r of this.enemies) if (r.alive && r !== e && !r.d.cage) r.takeHit({ dmg: 999, kbx: 400, kby: -500, big: true, dir: r.x > e.x ? 1 : -1 }, this);
       }
     }
     // Coins fly to whoever knocked the pest out (or broke the crate).
@@ -480,12 +590,14 @@
       if (this.state === 'play') for (const n of this.npcs) n.update(dt, this);
       this.npcs = this.npcs.filter((n) => !n.gone);
 
+      this.updateWaves(dt);
       this.updateGates(dt);
+      if (this.bossAwake && this.slots.some((sl) => sl.local && sl.f.state === 'ko')) this.koBoss = true; // (the last stand's sticker)
 
       // boss arena (holdBoss: the Boss Rush keeps the boss waiting while its banner shows)
       if (this.boss && !this.bossAwake && !this.holdBoss && this.leader().x > this.arenaX + 100) {
         this.bossAwake = true;
-        if (!this.L.noBanner) this.fx.text(this.boss.x - 100, 200, `${this.boss.d.name} APPEARS!`, '#ff4d6d', 34);
+        if (!this.L.noBanner) this.fx.text(this.boss.x - 100, 200, this.boss.title ? `${this.boss.title}!` : `${this.boss.d.name} APPEARS!`, '#ff4d6d', 34);
         MG.Audio.gong();
         MG.Audio.playMusic('boss');
         for (const f of this.fighters) if (f.x < this.arenaX + 20) f.x = this.arenaX + 60;
@@ -526,7 +638,12 @@
     }
 
     // Gates open once every pest in front of them is gone. Near a closed gate, hiding cats come out.
-    pestsLeft(zone) { return this.enemies.filter((e) => e.alive && e.zone === zone).length; }
+    // (a wave on the beach that hasn't come yet counts too: its gate waits for every group)
+    pestsLeft(zone) {
+      let n = this.enemies.filter((e) => e.alive && e.zone === zone && !e.spare).length; // (spare: a bonus cage up high)
+      for (const wv of this.waves || []) if (wv.w.gate === zone && !wv.done) n += wv.w.groups.slice(wv.next).reduce((m, g) => m + g.length, 0) || (wv.next ? 0 : 1);
+      return n;
+    }
     updateGates(dt) {
       const lead = this.leader();
       this.gates.forEach((g, i) => {
@@ -646,6 +763,10 @@
       const locals = this.slots.filter((s) => s.local);
       for (const s of locals) MG.Stickers.cleared(s.cid);
       if (locals.length && !this.koSeen) MG.Stickers.earn('flawless');
+      // the bigger ending: every True Smile freed (even the one up high), and the last stand without a knockout
+      const cages = this.enemies.filter((e) => e.d.cage);
+      if (locals.length && cages.length && cages.every((e) => !e.alive)) MG.Stickers.earn('jailbreak');
+      if (locals.length && this.L.battle && this.boss && !this.koBoss) MG.Stickers.earn('laststand');
       if (this.slots.length > 1 && locals.length) MG.Stickers.earn('mates');
       MG.Stickers.check();
       const best = MG.Save.get('best', {});
@@ -792,7 +913,8 @@
         t: this.t, coop: this.coop, players, score: this.score, mapName: this.L.name,
         net: this.net ? MG.Net.hudInfo() : null,
         progress: lead.x / this.goalX,
-        boss: this.bossAwake && this.boss.alive ? { name: this.boss.d.name, frac: this.boss.hp / this.boss.maxHp } : null,
+        boss: this.bossAwake && this.boss.alive ? { name: this.boss.title || this.boss.d.name, frac: this.boss.hp / this.boss.maxHp } : null,
+        battle: this.L.battle ? this.battleK() : 0,
         gateLeft: g && g.x - lead.x < 260 && g.x > lead.x ? this.pestsLeft(nextGate) : 0,
         strips,
       };
@@ -850,6 +972,7 @@
     ctx.save();
     v.fx.camera(ctx, v.camX);
     A.background(ctx, v.camX, v.t, v.groundY, v.L.sky, theme);
+    if (v.L.battle && A.battleBack) A.battleBack(ctx, v.camX, v.t, v.groundY, v.L.sky === 'sunset'); // the armies, far off
     if (A.groundDetail) A.groundDetail(ctx, theme, v.camX, v.groundY, v.t, v.L.sky === 'sunset');
     const lit = { theme, sunset: v.L.sky === 'sunset', camX: v.camX, t: v.t, groundY: v.groundY };
     if (MG.Light) MG.Light.back(ctx, lit);
@@ -934,10 +1057,15 @@
     best(id) { return (MG.Save.get('best', {}) || {})[id] || 0; },
     // The map that comes next on the path after map i (for "Next Map"), or -1: the following map
     // in the list, unless it starts a branch from somewhere else (a bonus world, a secret).
+    // A main-path map added later goes on from here out of list order (Grin Isle's Quokka Pens after
+    // the lighthouse, Grin Beach after the lair): a map whose `after` is this one, outside the bonus worlds.
     next(i) {
       const L = MG.LEVELS[i], N = MG.LEVELS[i + 1];
-      if (!L || !N || (N.after && N.after !== L.id) || !this.isOpen(i + 1)) return -1;
-      return i + 1;
+      if (!L) return -1;
+      if (N && !(N.after && N.after !== L.id) && this.isOpen(i + 1)) return i + 1;
+      const bonus = (M) => MG.WORLDS && MG.WORLDS.some((w) => w.bonus && w.levels.includes(M.id));
+      const j = MG.LEVELS.findIndex((M, k) => k !== i + 1 && M.after === L.id && !M.secret && !bonus(M));
+      return j >= 0 && this.isOpen(j) ? j : -1;
     },
   };
 })();

@@ -12,14 +12,27 @@
 //  * pygmyPossum:  a mountain pygmy possum guide in the Alps (a fact and a heart)
 //  * wallaby:      a wild red-necked wallaby hopping about (the Isle of Man bonus map)
 //  * sloth:        a sloth who fell through the Time Rift from another game: find it to unlock Cousin Cuscus
+//  * truesmile:    a True Smile, one of the loyal quokkas who refused the deal (freed from the Quokka Pens,
+//                  or already with the team on Grin Beach): runs along behind the team in a little line,
+//                  snaps anyone dizzy or half-hypnotised out of it with a real smile, and now and then
+//                  tosses a heart to someone who's hurt
 (function () {
   const U = MG.U;
   const W = MG.W;
-  const CODE = { emu: 'e', emus: 'E', cassowary: 'c', croc: 'k', quokka: 'q', treeKangaroo: 't', quoll: 'o', pygmyPossum: 'p', wallaby: 'w', sloth: 's' };
-  const KIND = { e: 'emu', E: 'emus', c: 'cassowary', k: 'croc', q: 'quokka', t: 'treeKangaroo', o: 'quoll', p: 'pygmyPossum', w: 'wallaby', s: 'sloth' };
+  const CODE = { emu: 'e', emus: 'E', cassowary: 'c', croc: 'k', quokka: 'q', treeKangaroo: 't', quoll: 'o', pygmyPossum: 'p', wallaby: 'w', sloth: 's', truesmile: 'm' };
+  const KIND = { e: 'emu', E: 'emus', c: 'cassowary', k: 'croc', q: 'quokka', t: 'treeKangaroo', o: 'quoll', p: 'pygmyPossum', w: 'wallaby', s: 'sloth', m: 'truesmile' };
   const alive = (world) => (world.fighters || []).filter((f) => f.state !== 'ko');
   const SCARE_T = 10;   // seconds a scared croc stays under (the owner, 28 Nov 2026)
   const near = (world, x, r) => alive(world).filter((f) => Math.abs(f.x - x) < r);
+  const FREED_LINES = [
+    'Free at last! Thanks, champs!',
+    'We never smiled for that deal. Let\'s get them!',
+    'A real smile beats a fake one any day!',
+    'Woohoo! The True Smiles are with you!',
+    'Mind the Hypnotic Grin! We\'ll snap you out of it!',
+  ];
+  const HEART_LINES = ['Here, champ, have a heart!', 'Keep smiling! For real this time!', 'Heart incoming!'];
+  const TS_HEART_T = 16; // seconds between a True Smile's hearts (one for the whole line)
   const QUOKKA_LINES = [
     'G\'day, champs! The Smile Squad\'s got your back!',
     'Keep smiling! Here, take this!',
@@ -315,6 +328,58 @@
       }
     }
 
+    // ---------------- a True Smile (a loyal quokka) ----------------
+    truesmile(dt, world) {
+      const team = alive(world);
+      if (!team.length) return;
+      const lead = world.leader();
+      this.a = Math.max(0, this.a - dt * 1.5);
+      if (this.o.freed && !this.said) { // just out of the cage: a little cheer first
+        this.said = true; this.state = 'cheer'; this.stateT = 0;
+        this.say(U.choice(FREED_LINES), 3);
+      }
+      if (this.state === 'cheer') {
+        this.mode = 1;
+        this.y = MG.GROUND_Y - Math.abs(Math.sin(this.stateT * 8)) * 18;
+        if (this.stateT > 1.4) { this.state = 'idle'; this.y = MG.GROUND_Y; }
+        return;
+      }
+      // a place in the line behind the team (each one a little further back)
+      const line = (world.npcs || []).filter((n) => n.kind === 'truesmile');
+      const k = Math.max(0, line.indexOf(this));
+      const tx = lead.x - 90 - k * 36;
+      if (Math.abs(tx - this.x) > 700) this.x = tx - 40; // caught up with the team
+      const step = 340 * dt;
+      const moving = Math.abs(tx - this.x) > 8;
+      if (moving) this.facing = tx > this.x ? 1 : -1;
+      this.x += U.clamp(tx - this.x, -step, step);
+      this.mode = moving ? 2 : this.a > 0 ? 1 : 0;
+      this.y = moving ? MG.GROUND_Y - Math.abs(Math.sin(this.t * 9)) * 16 : MG.GROUND_Y;
+      // a real smile snaps a friend out of the Hypnotic Grin (or its dizziness)
+      if (this.cool <= 0) {
+        const f = team.find((m) => ((m.dizzyT || 0) > 0 || (m.hypno || 0) > 0.45) && Math.abs(m.x - this.x) < 260);
+        if (f) {
+          f.dizzyT = 0; f.hypno = 0;
+          this.a = 1; this.cool = 3; this.facing = f.x > this.x ? 1 : -1;
+          world.fx.text(f.x, f.y - f.h - 34, 'A TRUE SMILE! (snapped out of it)', '#9ef01a', 18);
+          world.fx.burst(f.x, f.y - f.h - 10, '#ffd23f', 10, 200);
+          MG.Audio.powerUp();
+        }
+      }
+      // the first in the line tosses a heart to someone who's hurt, now and then
+      if (k === 0) {
+        world.tsHeartT = (world.tsHeartT === undefined ? TS_HEART_T * 0.5 : world.tsHeartT) - dt;
+        const hurt = team.find((m) => !m.isAlly && m.hp < m.maxHp * 0.6);
+        if (world.tsHeartT <= 0 && hurt && world.addPickup) {
+          world.tsHeartT = TS_HEART_T;
+          world.addPickup('heart', hurt.x + (hurt.x > this.x ? -30 : 30), MG.GROUND_Y);
+          this.say(U.choice(HEART_LINES), 2.5);
+          this.a = 1;
+          MG.Audio.pickup();
+        }
+      }
+    }
+
     // ---------------- mountain pygmy possum ----------------
     pygmyPossum(dt, world) {
       this.mode = 1;
@@ -381,7 +446,7 @@
       lines.forEach((ln, i) => UI.text(ctx, ln, bx + w / 2, by + 15 + i * 17, 13, '#2b193d', 'center'));
     }
     static drawState(ctx, kind, x, y, facing, a, mode, t, world, speech) {
-      const HEAD = { cassowary: 150, croc: 40, quokka: 66, treeKangaroo: 80, quoll: 50, emu: 120, pygmyPossum: 40, wallaby: 80, sloth: 70 };
+      const HEAD = { cassowary: 150, croc: 40, quokka: 66, treeKangaroo: 80, quoll: 50, emu: 120, pygmyPossum: 40, wallaby: 80, sloth: 70, truesmile: 66 };
       if (speech) MG.NPC.bubble(ctx, x, y - (HEAD[kind] || 70), speech, world);
       const A = MG.Art;
       const o = { t, facing };
@@ -394,6 +459,7 @@
       else if (kind === 'pygmyPossum' && A.pygmyPossum) { A.shadow(ctx, x, y, 10); A.pygmyPossum(ctx, x, y, Object.assign(o, { wave: true })); }
       else if (kind === 'wallaby') { A.shadow(ctx, x, MG.GROUND_Y, 18); A.character(ctx, MG.charById('benny'), { x, y, facing, scale: 0.5, t, pose: y < MG.GROUND_Y - 4 ? 'jump' : 'idle' }); }
       else if (kind === 'sloth' && A.sloth) A.sloth(ctx, x, y, Object.assign(o, { hang: true, wave: true }));
+      else if (kind === 'truesmile') { A.shadow(ctx, x, MG.GROUND_Y, 18); A.quokka(ctx, x, y, Object.assign(o, { trueSmile: true, wave: mode === 1, hop: mode === 2, talk: a > 0.3 })); }
     }
   };
 })();

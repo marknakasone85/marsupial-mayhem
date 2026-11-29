@@ -3,7 +3,7 @@
 (function () {
   const UI = MG.UI, A = MG.Art;
   const W = MG.W, H = MG.H;
-  const COLS = 9, CELL = 98, X0 = (W - COLS * CELL) / 2, Y0 = 108, ROW_H = 96, R = 37;
+  const COLS = 10, CELL = 90, X0 = (W - COLS * CELL) / 2, Y0 = 108, ROW_H = 96, R = 37;
 
   // ---------------------------------------------------------------- the stickers' pictures
   const thumbs = new Map(); // a world's look, drawn once (its background, small)
@@ -115,6 +115,14 @@
         trophy(ctx, x, y + r * 0.12, r / 34, true);
         UI.outlineText(ctx, 'LEGEND', x, y - r * 0.62, r * 0.24, '#ff4d6d', 'center');
         break;
+      case 'cage': ctx.save(); ctx.translate(x, y + r * 0.66); ctx.scale(r / 58, r / 58); A.cage(ctx, 0, 0, { t: t || 0 }); ctx.restore(); break;
+      case 'flags':
+        ctx.save(); ctx.translate(x - r * 0.04, y + r * 0.8); ctx.scale(r / 122, r / 122);
+        A.decor(ctx, { type: 'warFlag', x: -78, side: 'marsupial', h: 190 }, 0, t || 0);
+        A.decor(ctx, { type: 'warFlag', x: 6, side: 'reptile', h: 150 }, 0, (t || 0) + 1);
+        ctx.restore();
+        break;
+      case 'emperor': A.crocLand(ctx, x + r * 0.02, y + r * 0.42, { t: t || 0, emperor: true, scale: r / 118, facing: 1 }); break;
       default: break;
     }
   }

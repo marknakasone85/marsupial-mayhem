@@ -25,6 +25,10 @@
     thornyDevil: { art: 'thornyDevil', behavior: 'swarmer', hp: 26, speed: 90, w: 34, h: 22, dmg: 6, score: 300, native: true, spiky: true, koWord: 'PRICKLY EXIT!' },
     crocLand: { art: 'crocLand', behavior: 'charger', hp: 90, speed: 90, w: 160, h: 50, dmg: 16, score: 600, weight: 3, native: true, koWord: 'BACK TO THE RIVER!' },
     quokkaMinion: { art: 'quokka', behavior: 'grinner', hp: 26, speed: 150, w: 40, h: 50, dmg: 7, score: 300, native: true, evil: true, koWord: 'NOT SO SMILEY NOW!' },
+    // ---- the bigger ending (29 Nov 2026). A cage in the Quokka Pens with a True Smile (a loyal quokka)
+    // locked inside: it never moves or hurts anyone, it rattles when hit, and the door bursts open
+    // (the map frees the quokka). It counts for the gates like a pest, so the CPU champions break them too.
+    cage: { art: 'cage', behavior: 'cage', cage: true, hp: 30, speed: 0, w: 56, h: 70, dmg: 0, score: 250, weight: 99 },
     // mini-boss of the first map: a giant buck rabbit
     bigBuck: {
       art: 'rabbit', behavior: 'boss', boss: true, hp: 320, speed: 210, w: 96, h: 100, dmg: 14, score: 3000,
@@ -46,6 +50,12 @@
       art: 'toad', behavior: 'boss', boss: true, hp: 640, speed: 160, w: 118, h: 96, dmg: 15, score: 8000,
       scale: 3.2, weight: 5, name: 'CANE TOAD KING', crown: true, minion: 'toad', poison: true,
       moves: ['hop', 'tongue', 'poison', 'spawn', 'hop', 'tongue', 'poison'], defeatText: 'THE CANE TOAD KING HAS CROAKED!',
+    },
+    // the Quokka Pens' mini-boss: a huge perentie jailer with a cap and a ring of keys
+    warden: {
+      art: 'perentie', behavior: 'boss', boss: true, native: true, hp: 520, speed: 190, w: 200, h: 78, dmg: 14, score: 6000,
+      scale: 1.75, weight: 5, name: 'THE WARDEN', warden: true, minions: ['frilledLizard', 'thornyDevil', 'taipan'],
+      moves: ['dash', 'tail', 'spawn', 'bite', 'dash', 'tail'], defeatText: 'THE WARDEN DROPS HIS KEYS!', koWord: 'MY KEYS! MY LOVELY KEYS!',
     },
     // ---- Milestone 7 bosses
     quollChamp: {
@@ -142,6 +152,7 @@
 
     takeHit(hit, world) {
       if (!this.alive || this.burrowed || this.lurking) return 'miss'; // a boss underground or hiding can't be hit
+      if (this.d.cage) return this.cageHit(hit, world);
       if (this.hidden) this.wake(world);
       const from = hit.from;
       // a frilled lizard with its frill up blocks hits from the front (big hits and hits from behind get through)
@@ -210,6 +221,25 @@
       return 'hit';
     }
 
+    // A True Smile's cage: no blood and no knockback. It rattles, then the door bursts open.
+    cageHit(hit, world) {
+      this.hp -= Math.max(hit.blast ? 16 : 5, hit.dmg || 0);
+      this.flash = 0.1;
+      this.hurtAt = this.t;
+      MG.Audio.block();
+      world.fx.burst(this.x, this.y - 44, '#c9ccd6', hit.big ? 7 : 4, 200);
+      if (this.hp > 0) return 'hit';
+      this.alive = false;
+      this.dying = 1e6; // the open cage stays where it was
+      world.fx.burst(this.x, this.y - 36, '#c9ccd6', 18, 340);
+      world.fx.burst(this.x, this.y - 60, '#ffd23f', 12, 260);
+      world.fx.text(this.x, this.y - 96, 'FREE!', '#9ef01a', 30);
+      MG.Audio.crate();
+      MG.Audio.powerUp();
+      if (world.onEnemyKilled) world.onEnemyKilled(this, hit);
+      return 'hit';
+    }
+
     // A native animal (or a boss echo) knocked out: it comes to its senses and runs off.
     snapOut(hit, world) {
       this.alive = false;
@@ -249,6 +279,7 @@
       this.flash -= dt;
       // a boss "echo" (the Grand Grinner calls old bosses back for a moment)
       if (this.echo && this.alive) { this.echo -= dt; if (this.echo <= 0) return this.snapOut({ dir: 1 }, world); }
+      if (this.d.cage) { if (!this.alive) this.dying -= dt; return; } // a cage just sits there
       if (!this.alive && this.fleeing) {
         // runs off, upright, out of the picture
         this.dying -= dt;
@@ -826,6 +857,11 @@
 
     draw(ctx, world) {
       const d = this.d;
+      if (d.cage) { // a True Smile's cage (open once it's broken)
+        const sq = this.remoteSq !== undefined ? this.remoteSq : this.squash();
+        if (MG.Art.cage) MG.Art.cage(ctx, this.x, this.y, { t: this.t, open: !this.alive, flash: this.flash > 0 && this.alive, rattle: Math.abs(sq || 0) });
+        return;
+      }
       // pose bits: from the host's snapshot on Wi-Fi guests, or worked out here
       const vf = this.remoteFlags !== undefined ? this.remoteFlags : this.visualFlags();
       if (vf & 64) { MG.Art.burrowMound(ctx, this.x, world.groundY, this.t); return; } // the Warlord, underground
@@ -854,7 +890,7 @@
         t: this.t, facing: this.facing, flash: this.flash > 0, scale: d.scale || 1, colors: d.colors, bandana: d.bandana, sq,
         crouch: !!(vf & 1), charging: !!(vf & 2), air: !!(vf & 8), moving: Math.abs(this.vx) > 10,
         warlord: d.warlord, bigTom: d.bigTom, crown: d.crown,
-        roxy: d.roxy, emperor: d.emperor, captain: d.captain, spottedTail: d.spottedTail, champ: d.champ, evil: d.evil, hypno: d.hypno && this.alive,
+        roxy: d.roxy, emperor: d.emperor, captain: d.captain, warden: d.warden, spottedTail: d.spottedTail, champ: d.champ, evil: d.evil, hypno: d.hypno && this.alive,
         // the Grand Grinner: once the smile drops he's off his throne for good (it stays where it was)
         angry: !!(vf & 256) && d.art === 'grandGrinner', jump: !!(vf & 256) && d.art === 'grandGrinner',
         confused: !!d.confused,

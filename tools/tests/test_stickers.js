@@ -1,4 +1,4 @@
-// The sticker book (15 Nov 2026): 27 stickers saved in this browser, earned in play by the people on
+// The sticker book (15 Nov 2026): 30 stickers (27, then 3 for the bigger ending on 29 Nov 2026) saved in this browser, earned in play by the people on
 // this computer (never the CPU, CPU champions or Wi-Fi friends' fighters on the host), a pop-up when
 // one is earned, the stickers that come from saves, and the book itself.
 var S = MG.Stickers;
@@ -25,8 +25,8 @@ function press(code, n) { key(code, true); frames(1); key(code, false); frames(n
 reset();
 // ---- the list
 var ids = S.LIST.map(function (s) { return s.id; });
-check(S.LIST.length === 27 && ids.every(function (id, i) { return ids.indexOf(id) === i; }), '27 stickers, each its own');
-check(S.LIST.every(function (s) { return s.name && s.how && s.icon; }) && S.LIST.filter(function (s) { return s.hidden; }).length === 4, 'every sticker has a name, how to get it and a picture; 4 are secrets (no spoilers)');
+check(S.LIST.length === 30 && ids.every(function (id, i) { return ids.indexOf(id) === i; }), '30 stickers, each its own');
+check(S.LIST.every(function (s) { return s.name && s.how && s.icon; }) && S.LIST.filter(function (s) { return s.hidden; }).length === 7, 'every sticker has a name, how to get it and a picture; 7 are secrets (no spoilers)');
 check(S.LIST.filter(function (s) { return s.world; }).every(function (s) { return MG.WORLDS.some(function (w) { return w.id === s.world; }); }), 'every world sticker matches a world');
 
 // ---- earning: once, saved, a pop-up
@@ -140,7 +140,7 @@ reset();
 S.earn('combo', null, null, true); S.earn('ghost', null, null, true);
 var menu = new MG.MenuScene(); MG.Engine.setScene(menu); frames(2);
 var bookItem = menu.menu.items.find(function (it) { return /^STICKER BOOK/.test(label(it)); });
-check(bookItem && label(bookItem) === 'STICKER BOOK  2/27', 'the title screen has STICKER BOOK  2/27');
+check(bookItem && label(bookItem) === 'STICKER BOOK  2/30', 'the title screen has STICKER BOOK  2/30');
 bookItem.act(); frames(2);
 var book = scene();
 check(book instanceof MG.StickerScene && book.fresh.combo && book.fresh.ghost, 'it opens the book; new stickers get a NEW! tag');
@@ -150,14 +150,14 @@ var bctx = new Proxy({}, { get: function (t, k) { if (k in t) return t[k]; if (k
 book.sel = S.LIST.map(function (s) { return s.id; }).indexOf('cuscus');
 book.draw(bctx);
 MG.StickerArt.draw = realArt;
-check(arts.length === 27 && arts.filter(function (a) { return a[1]; }).length === 2, 'the page shows all 27 spots, 2 of them stuck on');
-check(texts.indexOf('???') >= 0 && texts.indexOf('2 of 27 stickers') >= 0 && texts.indexOf('Long-Lost Cousin') < 0, 'a secret you haven\'t found stays ???');
+check(arts.length === 30 && arts.filter(function (a) { return a[1]; }).length === 2, 'the page shows all 30 spots, 2 of them stuck on');
+check(texts.indexOf('???') >= 0 && texts.indexOf('2 of 30 stickers') >= 0 && texts.indexOf('Long-Lost Cousin') < 0, 'a secret you haven\'t found stays ???');
 book.sel = S.LIST.map(function (s) { return s.id; }).indexOf('ghost'); texts = []; book.draw(bctx);
 check(texts.some(function (t) { return /^Ghostly Friend/.test(t); }) && texts.some(function (t) { return /got it/.test(t); }), '...and once you have it, its name and "got it!"');
 book.sel = 0; tap('ArrowLeft');
-check(book.sel === 26, 'arrows move around the page (and wrap)');
+check(book.sel === 29, 'arrows move around the page (and wrap)');
 tap('ArrowDown');
-check(book.sel === 8, '...up and down by rows');
+check(book.sel === 9, '...up and down by rows (10 a row)');
 var c5 = book.cell(5);
 MG.Input.pointer.x = c5.x; MG.Input.pointer.y = c5.y; MG.Input.pointer.pressed = true; frames(1);
 check(book.sel === 5, 'a click or tap picks a sticker');
