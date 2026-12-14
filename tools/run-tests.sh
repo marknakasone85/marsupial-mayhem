@@ -32,4 +32,9 @@ out=$(python3 -I tools/tests/test_server.py 2>&1)
 echo "$out"
 echo "$out" | grep -qE "FAIL|Traceback" && failed=1
 echo ""
+echo "== download =="
+out=$(python3 -I tools/tests/test_download.py 2>&1)
+echo "$out"
+echo "$out" | grep -qE "FAIL|Traceback" && failed=1
+echo ""
 if [ $failed -eq 0 ] && [ $bad -eq 0 ]; then echo "ALL TESTS PASSED"; else echo "SOME TESTS FAILED"; exit 1; fi

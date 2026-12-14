@@ -158,6 +158,16 @@
 - **A final review** (a fresh look at the code, 29 Nov 2026) found and fixed: Wi-Fi "Back to Lobby" after a win offered the next map in the list (so the lobby could offer a locked map, skipping the pens or the lair; after the lair it offered the secret map) and now offers the next map on the path; "Next Map" and the shop's PLAY now play a map's opening story first (the lair's story used to be skipped that way, and the True Smiles' and the horn's came after their maps); with 3-4 players the battle bar sits under their panels, and the score too (it covered player 4's panel on every map); a Wi-Fi friend dropping in as a champion who's fighting makes that champion swap out.
 - **Grin Isle on the world map** got bigger for its 6 stops. Map tips longer than the screen now go on two lines (Souvenir Street's already ran off the edges). A big hit's pause no longer carries over to the next screen (it could swallow a key press).
 
+## A download for Mac, Windows and Linux (14 Dec 2026; the owner asked for it)
+
+- **What:** a zip on GitHub's Releases page (the README links to `releases/latest/download/marsupial-mayhem.zip`, which always gets the newest). Unzip, open the "Marsupial Mayhem" folder, double-click "Play Marsupial Mayhem": it opens in the computer's own web browser, offline, with nothing installed. Under 1 MB.
+- **Chosen: the game page itself, not an app.** The game already runs from a double-clicked file in any modern browser on all three systems, so the zip needs no installer, no signing and nothing that a Mac or Windows would warn about. Not chosen: wrapping it as a desktop app (Electron and the like), which would be about 100 MB per system and need signing to open without warnings.
+- **The page is called "Play Marsupial Mayhem"** (not index.html) so it's obvious which file to open; Windows hides the ".html".
+- **No Wi-Fi games in the download:** they need the share server and `share-on-network.command` from the full folder, so the WI-FI button is hidden there, as on the web versions.
+- **"Unzip first" message:** Windows lets people open a page straight from inside a zip, which leaves the game's files behind. index.html now notices the game didn't load and says how to unzip on each system.
+- **Checked:** the zip is unzipped onto a case-sensitive disk (as Linux has) and played in Chrome (title, a map, a duel, saves); a test checks every name is safe on Windows and Linux.
+- **Releases are named by date** (`v2026.12.14`), made by `tools/make-download-zip.py --release` after each push.
+
 ## Open questions for the owner
 
 1. **Price:** free on GitHub for sure; an itch.io page (free or pay what you want) is optional. Needed before release.

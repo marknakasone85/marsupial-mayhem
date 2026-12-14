@@ -2,6 +2,8 @@
 
 ## ▶ [Play it now in your browser](https://marknakasone85.github.io/marsupial-mayhem/)
 
+## ⬇ [Download it to play offline](https://github.com/marknakasone85/marsupial-mayhem/releases/latest/download/marsupial-mayhem.zip) (Mac, Windows and Linux)
+
 ![The Marsupial Mayhem title screen: the whole cast lined up on the red dirt at sunset, either side of the menu](docs/screenshots/title.jpg)
 
 A comical cartoon brawler starring marsupials. Kangaroos, wombats, koalas, possums and friends battle it out in the Great Pouch Tournament, until uninvited pests crash the party.
@@ -76,7 +78,8 @@ Knocked-out pests and smashed crates drop **coins**, and they fly straight to wh
 ## Play it
 
 - **Online:** https://marknakasone85.github.io/marsupial-mayhem/ (on phones and tablets too).
-- **On this computer:** double-click `index.html`. It works offline.
+- **Download (Mac, Windows, Linux):** get [marsupial-mayhem.zip](https://github.com/marknakasone85/marsupial-mayhem/releases/latest/download/marsupial-mayhem.zip) (under 1 MB; every version is on the [Releases](https://github.com/marknakasone85/marsupial-mayhem/releases) page). Unzip it (on Windows: right-click it, then **Extract All**), open the **Marsupial Mayhem** folder and double-click **Play Marsupial Mayhem**. It opens in your web browser (Chrome, Edge, Firefox or Safari), works without the internet and installs nothing. Everything works except Wi-Fi games, which need the full game folder (below).
+- **From the full game folder:** double-click `index.html`. It works offline too.
 - **With family on home Wi-Fi:** see below.
 
 ## Playing together on home Wi-Fi
@@ -130,7 +133,7 @@ Every marsupial punches and kicks. Playing alone? Arrows with J (punch), K (kick
 The game collects no personal information. It has no accounts, ads, analytics or tracking, and it loads nothing from other websites.
 - Settings and progress are saved only in your own web browser (local storage) and never leave your device.
 - Wi-Fi games stay on your home network. Button presses, game updates and each player's gear and coin count go between the players' devices through the host computer, are kept in memory only, and are gone when sharing stops. Coins you pick up in a friend's game are saved on your own device.
-- The online version is hosted by GitHub Pages. Like any website host, GitHub sees ordinary visit information (such as IP addresses); see GitHub's privacy statement. The game itself adds nothing to that.
+- The online version is hosted by GitHub Pages and the download by GitHub. Like any website host, GitHub sees ordinary visit information (such as IP addresses); see GitHub's privacy statement. The game itself adds nothing to that.
 
 ## Content
 
@@ -140,7 +143,7 @@ The animals are real species drawn as cartoons, and the animal facts in the game
 
 ## For developers
 
-Plain HTML5 canvas and JavaScript with no build step and no dependencies: every picture and sound is made in code. The plan is in `docs/` (start with `docs/README.md`; it has story spoilers). Run the tests with `tools/run-tests.sh` (macOS). A **level editor** is in `tools/editor.html`: double-click it to open any map (or a new one), place platforms, pests, crates, coins, decor, animals, gates and water, test-play it, and export it to paste into `js/data/levels.js`. `tools/make-itch-zip.sh` packs the game for an itch.io HTML page.
+Plain HTML5 canvas and JavaScript with no build step and no dependencies: every picture and sound is made in code. The plan is in `docs/` (start with `docs/README.md`; it has story spoilers). Run the tests with `tools/run-tests.sh` (macOS). A **level editor** is in `tools/editor.html`: double-click it to open any map (or a new one), place platforms, pests, crates, coins, decor, animals, gates and water, test-play it, and export it to paste into `js/data/levels.js`. `tools/make-itch-zip.sh` packs the game for an itch.io HTML page, and `python3 tools/make-download-zip.py --release` packs the download and publishes it as the newest release.
 
 ## Trademark and copyright
 

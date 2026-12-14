@@ -69,5 +69,21 @@
   <script src="js/scenes/duel.js"></script>
   <script src="js/scenes/remote_duel.js"></script>
   <script src="js/main.js"></script>
+  <!-- If the game's files didn't load (usually: opened straight from inside the zip), say how to fix it -->
+  <script>
+    if (!(window.MG && MG.Engine && MG.MenuScene && MG.DuelScene && MG.RemoteDuelScene)) {
+      document.body.innerHTML = '<div style="max-width:34em;margin:auto;padding:24px;color:#fff;background:#1b1430;'
+        + 'font:17px/1.5 system-ui,-apple-system,Segoe UI,sans-serif">'
+        + '<h1 style="color:#ffd23f;font-size:26px">Marsupial Mayhem couldn’t load its game files</h1>'
+        + '<p>If you opened it straight from the zip, unzip it first:</p><ul>'
+        + '<li><b>Windows:</b> right-click the zip, choose <b>Extract All</b>, then open the new folder.</li>'
+        + '<li><b>Mac:</b> double-click the zip.</li>'
+        + '<li><b>Linux:</b> right-click the zip and choose <b>Extract Here</b>.</li></ul>'
+        + '<p>Then double-click <b>Play Marsupial Mayhem</b> (or <b>index.html</b>) inside the unzipped folder. '
+        + 'Keep the <b>js</b> and <b>css</b> folders next to it.</p></div>';
+      document.documentElement.style.overflow = 'auto';
+      document.body.style.cssText = 'background:#1b1430;overflow:auto;position:static;display:block;height:auto';
+    }
+  </script>
 </body>
 </html>
